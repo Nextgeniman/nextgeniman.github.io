@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NGI – NextGen Iman</title>
+<meta name="description" content="NextGen Iman (NGI): Glaube, Gemeinschaft und Bildung für die nächste Generation. Kreise, Mentoring, Events und soziale Projekte.">
+<meta name="theme-color" content="#0d2a24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d2a24'/%3E%3Cpath d='M32 8l6 14 14 6-14 6-6 14-6-14-14-6 14-6z' fill='%23e2b552'/%3E%3C/svg%3E">
+<style>
+/* Keine externen Fonts (DSGVO): nur Systemschriften */
+:root{
+  color-scheme:light;
+  --ink:#10201c; --muted:#4d625c; --bg:#f7f3ea; --card:#fffdf8;
+  --green:#0d2a24; --green2:#164a3f; --gold:#e2b552; --gold-d:#a77b1c;
+  --line:#e4dccb; --radius:18px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+img,svg{max-width:100%}
+a{color:inherit}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;z-index:99;background:#fff;padding:8px 12px;border-radius:8px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Navigation */
+.nav{position:sticky;top:0;z-index:20;background:rgba(13,42,36,.92);backdrop-filter:blur(10px);color:#f4ecd9}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px var(--serif);letter-spacing:.02em}
+.brand svg{width:34px;height:34px}
+.brand small{display:block;font:500 11px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.menu{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+.menu a{text-decoration:none;font-size:15px;opacity:.85}
+.menu a:hover{opacity:1;color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;border:0;font:600 15px var(--sans);text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:var(--green)}
+.btn-gold:hover{background:#ecc56a}
+.btn-ghost{border:1.5px solid rgba(244,236,217,.5);color:#f4ecd9;background:transparent}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.burger{display:none;background:none;border:0;color:inherit;font-size:26px;cursor:pointer}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 10%,#1f5a4c 0,var(--green) 60%);color:#f4ecd9;padding:110px 0 120px}
+.hero::before{content:"";position:absolute;inset:0;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23e2b552' stroke-width='1.2'%3E%3Cpath d='M40 4l10 26 26 10-26 10-10 26-10-26L4 40l26-10z'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E")}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center}
+.eyebrow{display:inline-block;font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.hero h1{font:600 clamp(40px,6vw,72px)/1.04 var(--serif);margin:0 0 22px;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p.lead{font-size:clamp(17px,2vw,20px);max-width:36em;opacity:.88;margin:0 0 34px}
+.cta{display:flex;flex-wrap:wrap;gap:14px}
+.emblem{justify-self:center;width:min(360px,80%);aspect-ratio:1;animation:spin 120s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.emblem{animation:none}html{scroll-behavior:auto}}
+
+/* Sections */
+section{padding:96px 0}
+.head{max-width:680px;margin-bottom:52px}
+.head .eyebrow{color:var(--gold-d)}
+h2{font:600 clamp(30px,4vw,44px)/1.12 var(--serif);margin:0 0 16px}
+.head p{color:var(--muted);margin:0}
+
+.about{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.about p{margin:0 0 16px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.stat b{display:block;font:600 34px var(--serif);color:var(--green2)}
+.stat span{font-size:14px;color:var(--muted)}
+.quote{margin:0;background:var(--green);color:#f4ecd9;border-radius:var(--radius);padding:40px;position:relative}
+.quote::before{content:"“";position:absolute;top:-8px;left:26px;font:120px/1 var(--serif);color:var(--gold);opacity:.6}
+.quote p{font:italic 24px/1.45 var(--serif);margin:24px 0 16px;color:#f4ecd9}
+.quote cite{font-style:normal;font-size:14px;color:var(--gold)}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -20px rgba(13,42,36,.35)}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#f1e6c8;color:var(--green2);margin-bottom:18px}
+.ico svg{width:24px;height:24px}
+.card h3{font:600 21px var(--serif);margin:0 0 8px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+
+.values{background:var(--green);color:#f4ecd9}
+.values .head p{color:#c9d6cf}
+.values .head .eyebrow{color:var(--gold)}
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(226,181,82,.25);border-radius:var(--radius);overflow:hidden}
+.val{background:var(--green);padding:32px 26px}
+.val b{display:block;font:600 14px var(--sans);letter-spacing:.14em;color:var(--gold);margin-bottom:10px}
+.val h3{font:600 24px var(--serif);margin:0 0 8px}
+.val p{margin:0;color:#c9d6cf;font-size:15.5px}
+
+.events{display:grid;gap:14px}
+.event{display:grid;grid-template-columns:90px 1fr auto;gap:24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 26px}
+.date{text-align:center;border-right:1px solid var(--line);padding-right:20px}
+.date b{display:block;font:600 34px/1 var(--serif);color:var(--green2)}
+.date span{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.event h3{font:600 20px var(--serif);margin:0 0 4px}
+.event p{margin:0;color:var(--muted);font-size:15px}
+.tag{font-size:13px;padding:6px 12px;border-radius:999px;background:#f1e6c8;color:var(--green2);white-space:nowrap}
+
+.contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px}
+.contact ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px;color:var(--muted)}
+.contact li b{display:block;color:var(--ink);font-size:14px}
+form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;display:grid;gap:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:130px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--muted)}
+.check input{margin-top:5px}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+footer{background:#081c18;color:#b9c7c1;padding:48px 0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center}
+footer nav{display:flex;gap:22px}
+footer a{text-decoration:none}footer a:hover{color:var(--gold)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+@media (max-width:960px){
+  .grid,.vals{grid-template-columns:repeat(2,1fr)}
+  .hero .wrap,.about,.contact{grid-template-columns:1fr}
+  .emblem{width:220px;order:-1}
+  .hero{padding:70px 0 90px}
+}
+@media (max-width:760px){
+  .menu{position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:var(--green);padding:8px 20px 20px;display:none}
+  .menu.open{display:flex}
+  .menu a{display:block;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  .burger{display:block}
+  .nav .btn{display:none}
+  section{padding:72px 0}
+  .grid,.vals,.stats,.row{grid-template-columns:1fr}
+  .event{grid-template-columns:70px 1fr;gap:16px}
+  .event .tag{grid-column:2;justify-self:start}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="NGI – NextGen Iman, zum Seitenanfang">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l8 20 20 8-20 8-8 20-8-20-20-8 20-8z" fill="#e2b552"/><circle cx="32" cy="32" r="7" fill="#0d2a24"/></svg>
+      <span>NGI<small>NextGen Iman</small></span>
+    </a>
+    <button class="burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="menu">☰</button>
+    <ul class="menu" id="menu">
+      <li><a href="#ueber">Über uns</a></li>
+      <li><a href="#angebote">Angebote</a></li>
+      <li><a href="#werte">Werte</a></li>
+      <li><a href="#termine">Termine</a></li>
+      <li><a href="#kontakt">Kontakt</a></li>
+    </ul>
+    <a class="btn btn-gold" href="#kontakt">Mitmachen</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">NextGen Iman · NGI</span>
+        <h1>Glaube, der <em>mitwächst</em>.</h1>
+        <p class="lead">Wir sind eine Gemeinschaft für die nächste Generation: Wir lernen zusammen, stärken einander im Glauben und setzen uns für unser Umfeld ein, mit Herz, Wissen und Verantwortung.</p>
+        <div class="cta">
+          <a class="btn btn-gold" href="#kontakt">Jetzt dabei sein →</a>
+          <a class="btn btn-ghost" href="#angebote">Unsere Angebote</a>
+        </div>
+      </div>
+      <svg class="emblem" viewBox="0 0 200 200" aria-hidden="true">
+        <g fill="none" stroke="#e2b552" stroke-width="1.5">
+          <circle cx="100" cy="100" r="96" opacity=".35"/>
+          <circle cx="100" cy="100" r="70" opacity=".5"/>
+          <rect x="40" y="40" width="120" height="120" opacity=".8"/>
+          <rect x="40" y="40" width="120" height="120" transform="rotate(45 100 100)" opacity=".8"/>
+          <rect x="60" y="60" width="80" height="80" transform="rotate(22.5 100 100)" opacity=".5"/>
+          <rect x="60" y="60" width="80" height="80" transform="rotate(67.5 100 100)" opacity=".5"/>
+        </g>
+        <path d="M100 62l9 29 29 9-29 9-9 29-9-29-29-9 29-9z" fill="#e2b552"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="ueber">
+    <div class="wrap about">
+      <div class="reveal">
+        <span class="eyebrow">Über uns</span>
+        <h2>Eine Generation, die Glauben und Zukunft verbindet.</h2>
+        <p>NextGen Iman, kurz NGI, ist eine Initiative von jungen Menschen für junge Menschen. Wir schaffen Räume, in denen Fragen erlaubt sind, Wissen geteilt wird und Freundschaften entstehen.</p>
+        <p>Ob Schülerin, Student oder Berufseinsteiger: Bei uns findest du Menschen, die dich ernst nehmen, und Angebote, die zu deinem Alltag passen. <em>[Platzhalter: Gründungsjahr, Ort und Trägerschaft ergänzen]</em></p>
+        <div class="stats">
+          <div class="stat"><b>[00]</b><span>Mitglieder</span></div>
+          <div class="stat"><b>[00]</b><span>Veranstaltungen im Jahr</span></div>
+          <div class="stat"><b>[00]</b><span>Ehrenamtliche</span></div>
+        </div>
+      </div>
+      <blockquote class="quote reveal">
+        <p>Die besten unter euch sind diejenigen, die den Menschen am meisten nützen.</p>
+        <cite>— Überlieferung (Hadith)</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <section id="angebote" style="padding-top:0">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Angebote</span>
+        <h2>Was wir zusammen machen</h2>
+        <p>Vier Säulen, ein Ziel: starke junge Menschen mit festem Fundament.</p>
+      </div>
+      <div class="grid">
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2.5z"/><path d="M8 7h7M8 11h5"/></svg></div>
+          <h3>Wissenskreise</h3>
+          <p>Wöchentliche Runden zu Koran, Sira und Alltagsfragen, verständlich und offen für Diskussion.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg></div>
+          <h3>Mentoring</h3>
+          <p>Ältere begleiten Jüngere bei Schule, Studium, Ausbildung und Berufseinstieg.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+          <h3>Events &amp; Ausflüge</h3>
+          <p>Iftar-Abende, Freizeiten, Sportturniere und Ausflüge, die Gemeinschaft erlebbar machen.</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg></div>
+          <h3>Soziales Engagement</h3>
+          <p>Spendenaktionen, Nachbarschaftshilfe und Projekte für Menschen, die Unterstützung brauchen.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="values" id="werte">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Unsere Werte</span>
+        <h2>Worauf wir bauen</h2>
+        <p>Diese Grundsätze prägen jedes Treffen und jedes Projekt.</p>
+      </div>
+      <div class="vals reveal">
+        <div class="val"><b>01</b><h3>Iman</h3><p>Ein lebendiger Glaube, der Halt gibt und den Alltag prägt.</p></div>
+        <div class="val"><b>02</b><h3>Ilm</h3><p>Wissen suchen, hinterfragen und weitergeben, ein Leben lang.</p></div>
+        <div class="val"><b>03</b><h3>Ukhuwwa</h3><p>Geschwisterlichkeit: füreinander da sein, ohne Ausnahme.</p></div>
+        <div class="val"><b>04</b><h3>Khidma</h3><p>Dienst an der Gesellschaft: Verantwortung übernehmen, wo wir leben.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="termine">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Termine</span>
+        <h2>Als Nächstes bei NGI</h2>
+        <p>[Platzhalter: echte Termine eintragen. Die folgenden sind Beispiele.]</p>
+      </div>
+      <div class="events">
+        <article class="event reveal">
+          <div class="date"><b>09</b><span>Jan</span></div>
+          <div><h3>Wissenskreis: Geduld im Alltag</h3><p>Freitag, 19:00 Uhr · [Ort]</p></div>
+          <span class="tag">Wöchentlich</span>
+        </article>
+        <article class="event reveal">
+          <div class="date"><b>17</b><span>Jan</span></div>
+          <div><h3>Mentoring-Kickoff 2027</h3><p>Samstag, 14:00 Uhr · [Ort]</p></div>
+          <span class="tag">Anmeldung nötig</span>
+        </article>
+        <article class="event reveal">
+          <div class="date"><b>31</b><span>Jan</span></div>
+          <div><h3>Winterfreizeit</h3><p>Wochenende · [Ort]</p></div>
+          <span class="tag">Ausflug</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakt" style="padding-top:0">
+    <div class="wrap contact">
+      <div class="reveal">
+        <span class="eyebrow">Kontakt</span>
+        <h2>Werde Teil der nächsten Generation.</h2>
+        <p style="color:var(--muted)">Du willst mitmachen, eine Frage stellen oder uns unterstützen? Schreib uns, wir melden uns zeitnah.</p>
+        <ul>
+          <li><b>E-Mail</b>[kontakt@ngi-beispiel.de]</li>
+          <li><b>Adresse</b>[Straße Nr., PLZ Ort]</li>
+          <li><b>Social Media</b>[Instagram @ngi_…]</li>
+        </ul>
+      </div>
+      <form class="reveal" id="form" novalidate>
+        <div class="row">
+          <label>Name<input name="name" autocomplete="name" required></label>
+          <label>E-Mail<input type="email" name="email" autocomplete="email" required></label>
+        </div>
+        <label>Anliegen
+          <select name="topic">
+            <option>Ich möchte mitmachen</option>
+            <option>Frage zu einem Angebot</option>
+            <option>Ehrenamt / Mentor werden</option>
+            <option>Spenden &amp; Unterstützung</option>
+            <option>Sonstiges</option>
+          </select>
+        </label>
+        <label>Nachricht<textarea name="msg" required></textarea></label>
+        <label class="check"><input type="checkbox" name="ok" required> Ich bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage verwendet werden. Siehe Datenschutzerklärung.</label>
+        <button class="btn btn-gold" type="submit">Nachricht senden</button>
+        <p class="note" id="status" role="status">Das Formular öffnet dein E-Mail-Programm. Es werden keine Daten auf einem Server gespeichert.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> NGI – NextGen Iman</span>
+    <nav aria-label="Rechtliches">
+      <a href="#impressum" title="Platzhalter: Impressum-Seite anlegen">Impressum</a>
+      <a href="#datenschutz" title="Platzhalter: Datenschutz-Seite anlegen">Datenschutz</a>
+      <a href="#top">Nach oben ↑</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// Mobile-Menü
+const burger=document.querySelector('.burger'),menu=document.getElementById('menu');
+burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',o);burger.textContent=o?'✕':'☰'});
+menu.addEventListener('click',e=>{if(e.target.tagName==='A'){menu.classList.remove('open');burger.setAttribute('aria-expanded',false);burger.textContent='☰'}});
+
+// Einblenden beim Scrollen
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+document.getElementById('year').textContent=new Date().getFullYear();
+
+// Kontaktformular -> mailto (keine Server-Speicherung)
+const CONTACT='kontakt@ngi-beispiel.de'; // [Platzhalter] echte Adresse eintragen
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target,s=document.getElementById('status');
+  if(!f.checkValidity()){s.textContent='Bitte fülle alle Felder aus und bestätige den Datenschutzhinweis.';s.style.color='#b3261e';return}
+  const d=new FormData(f);
+  const body=`Name: ${d.get('name')}\nE-Mail: ${d.get('email')}\n\n${d.get('msg')}`;
+  location.href=`mailto:${CONTACT}?subject=${encodeURIComponent('NGI: '+d.get('topic'))}&body=${encodeURIComponent(body)}`;
+  s.textContent='Dein E-Mail-Programm wurde geöffnet. Danke für deine Nachricht!';s.style.color='';
+});
+</script>
+</body>
+</html>
