@@ -2,7 +2,7 @@
 
 Website von NGI (Nextgeniman): Risale-i Nur Ders, Sohbet und Çay, jeden Freitag um 20 Uhr in Rheydt.
 
-Online: https://semihhasdemir.github.io/claude/
+Online: https://nextgeniman.github.io/
 
 - `index.html`: die komplette Seite (One-Pager, Stil B „Klarer Tag“)
 - `img/logo.png`: NGI-Logo
