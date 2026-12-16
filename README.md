@@ -4,8 +4,8 @@ Website von NGI (Nextgeniman): Risale-i Nur Ders, Sohbet und Çay, jeden Freitag
 
 Online: https://nextgeniman.github.io/
 
-- `index.html`: die komplette Seite (One-Pager, Stil B „Klarer Tag“)
+- `index.html`: die komplette Seite (One-Pager, Stil C „İznik & Çay“: Çay-Glas mit Countdown bis Freitag 20 Uhr)
 - `img/logo.png`: NGI-Logo
-- `fonts/`: lokal eingebundene Schriften (Space Grotesk, Inter; SIL Open Font License 1.1)
+- `fonts/`: lokal eingebundene Schriften (Unbounded, Literata; SIL Open Font License 1.1, Lizenztexte im Ordner)
 
 Platzhalter in eckigen Klammern `[...]` (Adresse, E-Mail, Impressum, Datenschutz) vor der Bewerbung der Seite ausfüllen.
