@@ -10,3 +10,12 @@ Online: https://nextgeniman.github.io/
 - `fonts/`: lokal eingebundene Schriften (Unbounded, Literata; SIL Open Font License 1.1, Lizenztexte im Ordner)
 
 Platzhalter in eckigen Klammern `[...]` (Adresse, E-Mail, Impressum, Datenschutz) vor der Bewerbung der Seite ausfüllen.
+
+## Takip-App (`takip/`)
+
+Handy-App (PWA) für Kaza-Namaz- und Lese-Tracking: https://nextgeniman.github.io/takip/
+
+- Kaza: Schuld per Datumsbereich, Dauer oder von Hand eintragen, je Gebetszeit abhaken (+1 / −), Tempo und voraussichtliches Ende.
+- Okuma: Bücher mit täglichem oder wöchentlichem Ziel (Seiten, Kapitel, Cüz, Minuten oder nur abhaken), Serien, Verlauf, Gesamtfortschritt und Hatim-Zähler.
+- Daten bleiben nur auf dem Gerät (localStorage); Sicherung als JSON unter „Ayarlar“.
+- Offline über `sw.js`. Bei Änderungen an der App `VERSION` in `sw.js` erhöhen.

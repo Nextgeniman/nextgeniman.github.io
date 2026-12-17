@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Takip · Kaza & Okuma</title>
+<meta name="description" content="Kaza namazı ve günlük/haftalık okuma takibi">
+<meta name="theme-color" content="#2340A8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Takip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Unbounded;font-weight:600;font-display:swap;src:url(../fonts/unbounded-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Unbounded;font-weight:600;font-display:swap;src:url(../fonts/unbounded-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(../fonts/unbounded-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(../fonts/unbounded-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Literata;font-weight:400;font-display:swap;src:url(../fonts/literata-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Literata;font-weight:400;font-display:swap;src:url(../fonts/literata-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(../fonts/literata-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Literata;font-weight:600;font-display:swap;src:url(../fonts/literata-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+
+/* Farben wie auf der NGI-Seite (Stil İznik & Çay) */
+:root{
+  --bg:#F6F7FA;--kart:#FFFFFF;--tinte:#101B3F;--kobalt:#2340A8;--kobalt-h:#E3E8F6;
+  --tuerkis:#12867C;--tuerkis-h:#DDF1EE;--tee:#A8361A;--grau:#535C78;--linie:#D7DCEA;
+  --display:Unbounded,"Arial Black",system-ui,sans-serif;--text:Literata,Georgia,serif;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0B1230;--kart:#141D45;--tinte:#EEF1FA;--kobalt:#7D97F2;--kobalt-h:#1F2A5E;
+    --tuerkis:#3CC1B3;--tuerkis-h:#123B44;--tee:#F08A6B;--grau:#A5AECB;--linie:#2A3568;color-scheme:dark}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tinte);font:17px/1.5 var(--text);-webkit-font-smoothing:antialiased;
+  min-height:100dvh;padding-bottom:calc(84px + var(--safe-b))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tuerkis);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;line-height:1.1}
+.wrap{width:min(640px,100% - 32px);margin-inline:auto}
+
+header{padding:calc(18px + var(--safe-t)) 0 6px}
+header h1{font-size:26px;font-weight:800}
+header p{margin:4px 0 0;color:var(--grau);font-size:15px}
+
+.view{display:none}.view.aktiv{display:block}
+h2{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--grau);margin:26px 0 10px}
+
+.kart{background:var(--kart);border:1px solid var(--linie);border-radius:18px;padding:16px;margin-bottom:12px}
+.leer{text-align:center;color:var(--grau);padding:28px 16px}
+.leer b{display:block;font:600 16px var(--display);color:var(--tinte);margin-bottom:6px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;
+  font:600 14px var(--display);border:2px solid var(--kobalt);background:transparent;color:var(--kobalt);cursor:pointer;touch-action:manipulation}
+.btn.voll{background:var(--kobalt);color:#fff}
+@media (prefers-color-scheme:dark){.btn.voll{color:#0B1230}}
+.btn.klein{min-height:38px;padding:0 14px;font-size:13px}
+.btn.gefahr{border-color:var(--tee);color:var(--tee)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:active:not(:disabled){transform:scale(.96)}
+.reihe{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.breit{width:100%}
+
+.balken{height:8px;background:var(--kobalt-h);border-radius:99px;overflow:hidden}
+.balken i{display:block;height:100%;background:var(--kobalt);border-radius:99px;transition:width .3s}
+.balken.gruen i{background:var(--tuerkis)}
+
+/* Kaza */
+.summe{background:var(--kobalt);color:#fff;border:0}
+@media (prefers-color-scheme:dark){.summe{background:#2340A8}}
+.summe .zahl{font:800 44px/1 var(--display);margin:6px 0 4px}
+.summe .klein{opacity:.85;font-size:15px}
+.summe .balken{background:rgba(255,255,255,.25);margin:14px 0 8px}
+.summe .balken i{background:#fff}
+.summe .btn{border-color:#fff;color:#fff;margin-top:12px}
+.namaz{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.namaz h3{font-size:17px;font-weight:600}
+.namaz .rest{font:800 26px/1 var(--display)}
+.namaz .rest small{font:400 13px var(--text);color:var(--grau);margin-left:4px}
+.namaz .info{color:var(--grau);font-size:14px}
+.namaz .balken{grid-column:1/-1;margin-top:8px}
+.namaz .knoepfe{display:flex;gap:8px}
+.rund{width:48px;height:48px;border-radius:50%;padding:0;font-size:22px}
+.rund.plus{width:64px;height:48px;border-radius:999px;font-size:16px}
+.fertig .rest{color:var(--tuerkis)}
+
+/* Okuma */
+.buch .kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.buch h3{font-size:17px;font-weight:600;cursor:pointer}
+.buch .ziel{color:var(--grau);font-size:14px;margin-top:2px}
+.haken{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--linie);display:grid;place-items:center;color:transparent}
+.erfuellt .haken{background:var(--tuerkis);border-color:var(--tuerkis);color:#fff}
+.buch .balken{margin:12px 0 6px}
+.zeile{display:flex;justify-content:space-between;gap:10px;color:var(--grau);font-size:14px;flex-wrap:wrap}
+.serie{color:var(--tee);font-weight:600}
+.punkte{display:flex;gap:6px;margin:12px 0 2px}
+.punkte span{flex:1;text-align:center;font-size:11px;color:var(--grau)}
+.punkte span::before{content:"";display:block;height:10px;border-radius:5px;background:var(--kobalt-h);margin-bottom:3px}
+.punkte span.teil::before{background:linear-gradient(90deg,var(--tuerkis) 50%,var(--kobalt-h) 50%)}
+.punkte span.voll::before{background:var(--tuerkis)}
+.buch .reihe{margin-top:12px}
+.gesamt{margin-top:10px;padding-top:10px;border-top:1px dashed var(--linie)}
+
+/* Tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--kart);border-top:1px solid var(--linie);
+  display:flex;padding-bottom:var(--safe-b)}
+nav.tabs button{flex:1;background:none;border:0;padding:10px 0 12px;display:grid;justify-items:center;gap:3px;
+  font:600 11px var(--display);color:var(--grau);cursor:pointer}
+nav.tabs svg{width:26px;height:26px}
+nav.tabs button[aria-selected=true]{color:var(--kobalt)}
+
+/* Dialoge */
+dialog{border:0;border-radius:22px;padding:0;width:min(480px,100% - 24px);background:var(--kart);color:var(--tinte);max-height:90dvh}
+dialog::backdrop{background:rgba(16,27,63,.45)}
+dialog form{padding:20px}
+dialog h3{font-size:19px;font-weight:800;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--grau);margin:12px 0 4px}
+input[type=text],input[type=number],input[type=date],select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--linie);
+  border-radius:12px;background:var(--bg);font-size:17px}
+input:focus,select:focus{border-color:var(--kobalt);outline:none}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zwei>*,.drei>*{min-width:0}
+input[type=date]{-webkit-appearance:none;appearance:none}
+.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.drei label{margin-top:6px}
+.check{display:flex;gap:10px;align-items:center;color:var(--tinte);font-size:16px;margin-top:14px}
+.check input{width:22px;height:22px;accent-color:var(--kobalt)}
+.segment{display:flex;background:var(--bg);border:1.5px solid var(--linie);border-radius:999px;padding:3px}
+.segment label{flex:1;margin:0;text-align:center}
+.segment input{position:absolute;opacity:0}
+.segment span{display:block;padding:9px 0;border-radius:999px;font:600 13px var(--display);color:var(--grau);cursor:pointer}
+.segment input:checked+span{background:var(--kobalt);color:#fff}
+.hinweis{font-size:14px;color:var(--grau);margin:10px 0 0}
+.aktionen{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.aktionen .links{margin-right:auto}
+.ergebnis{background:var(--kobalt-h);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--tinte);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;
+  font-size:15px;transition:.25s;z-index:50;width:max-content;max-width:calc(100% - 24px)}
+.toast span{line-height:1.3}
+.toast.zeigen{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{background:none;border:0;color:var(--bg);font:600 13px var(--display);padding:8px 12px;border-radius:999px;cursor:pointer;text-decoration:underline}
+
+.ayar p{margin:0 0 10px}
+.ayar ol{margin:0;padding-left:20px}
+.ayar li{margin-bottom:6px}
+.fuss{text-align:center;color:var(--grau);font-size:13px;margin:28px 0 8px}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <h1 id="titel">Kaza Takibi</h1>
+  <p id="datum"></p>
+</header>
+
+<main class="wrap">
+  <!-- KAZA -->
+  <section id="v-kaza" class="view aktiv" aria-labelledby="titel">
+    <div id="kaza-inhalt"></div>
+  </section>
+
+  <!-- OKUMA -->
+  <section id="v-okuma" class="view">
+    <div id="okuma-inhalt"></div>
+    <button class="btn voll breit" id="buch-neu" style="margin-top:8px">+ Kitap ekle</button>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="v-ayar" class="view ayar">
+    <h2>Yedek</h2>
+    <div class="kart">
+      <p>Bütün veriler sadece bu telefonda saklanır. Telefon değiştirmeden veya tarayıcı verilerini silmeden önce yedek al.</p>
+      <div class="reihe">
+        <button class="btn voll" id="export">Yedeği indir</button>
+        <label class="btn" style="margin:0">Yedeği yükle<input type="file" id="import" accept="application/json,.json" hidden></label>
+      </div>
+    </div>
+    <h2>Ana ekrana ekle</h2>
+    <div class="kart">
+      <ol>
+        <li><b>iPhone:</b> Safari'de aç → Paylaş <span aria-hidden="true">⬆︎</span> → „Ana Ekrana Ekle“.</li>
+        <li><b>Android:</b> Chrome'da aç → menü ⋮ → „Uygulamayı yükle“ veya „Ana ekrana ekle“.</li>
+      </ol>
+      <p class="hinweis">Sonra uygulama internet olmadan da çalışır.</p>
+    </div>
+    <h2>Kaza borcu</h2>
+    <div class="kart">
+      <p>Borcu yeniden hesapla veya her vakti elle düzelt.</p>
+      <button class="btn" id="kaza-einrichten2">Borcu düzenle</button>
+    </div>
+    <h2>Sıfırla</h2>
+    <div class="kart">
+      <p>Bütün kaza ve okuma kayıtlarını siler.</p>
+      <button class="btn gefahr" id="reset">Her şeyi sil</button>
+    </div>
+    <p class="fuss">NGI · Takip</p>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-view="kaza">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16"/><path d="M6 21V11a6 6 0 0 1 12 0v10"/><path d="M12 5V2"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/></svg>
+    Kaza</button>
+  <button role="tab" aria-selected="false" data-view="okuma">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5c3-1.5 7-1.5 10 1 3-2.5 7-2.5 10-1v14c-3-1.5-7-1.5-10 1-3-2.5-7-2.5-10-1z"/><path d="M12 6v14"/></svg>
+    Okuma</button>
+  <button role="tab" aria-selected="false" data-view="ayar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    Ayarlar</button>
+</nav>
+
+<!-- Dialog: Kaza-Schuld -->
+<dialog id="d-kaza">
+  <form method="dialog">
+    <h3>Kaza borcunu hesapla</h3>
+    <div class="segment" role="radiogroup">
+      <label><input type="radio" name="modus" value="tarih" checked><span>Tarih aralığı</span></label>
+      <label><input type="radio" name="modus" value="sure"><span>Süre</span></label>
+      <label><input type="radio" name="modus" value="elle"><span>Elle</span></label>
+    </div>
+    <div data-modus="tarih">
+      <div class="zwei">
+        <div><label for="k-von">Başlangıç (bulûğ)</label><input type="date" id="k-von"></div>
+        <div><label for="k-bis">Bitiş</label><input type="date" id="k-bis"></div>
+      </div>
+      <p class="hinweis">Başlangıç: bulûğa erdiğin tarih. Bitiş: namazı düzenli kılmaya başladığın tarih.</p>
+    </div>
+    <div data-modus="sure" hidden>
+      <div class="drei">
+        <div><label for="k-jahre">Yıl</label><input type="number" id="k-jahre" min="0" inputmode="numeric" placeholder="0"></div>
+        <div><label for="k-monate">Ay</label><input type="number" id="k-monate" min="0" inputmode="numeric" placeholder="0"></div>
+        <div><label for="k-tage">Gün</label><input type="number" id="k-tage" min="0" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <p class="hinweis">1 yıl = 365 gün, 1 ay = 30 gün olarak hesaplanır.</p>
+    </div>
+    <div data-modus="tarih sure">
+      <label for="k-minus">Çıkarılacak gün (isteğe bağlı)</label>
+      <input type="number" id="k-minus" min="0" inputmode="numeric" placeholder="0">
+      <p class="hinweis">Örneğin o süre içinde kılınmış olan günler veya kılınmaması gereken günler.</p>
+      <label class="check"><input type="checkbox" id="k-vitir" checked> Vitir namazını da ekle</label>
+      <div class="ergebnis" id="k-ergebnis">–</div>
+    </div>
+    <div data-modus="elle" hidden>
+      <p class="hinweis">Her vakit için toplam borcu gir (şimdiye kadar kılınanlar dahil).</p>
+      <div class="drei" id="k-elle"></div>
+    </div>
+    <div class="aktionen">
+      <button class="btn" value="iptal" formnovalidate>Vazgeç</button>
+      <button class="btn voll" value="ok" id="k-ok">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Buch -->
+<dialog id="d-buch">
+  <form method="dialog">
+    <h3 id="b-titel">Yeni kitap</h3>
+    <label for="b-name">Kitap adı</label>
+    <input type="text" id="b-name" required maxlength="80" placeholder="Örn. Sözler, Kur'ân-ı Kerîm, Cevşen">
+    <label>Ne sıklıkla?</label>
+    <div class="segment" role="radiogroup">
+      <label><input type="radio" name="freq" value="daily" checked><span>Günlük</span></label>
+      <label><input type="radio" name="freq" value="weekly"><span>Haftalık</span></label>
+    </div>
+    <div class="zwei">
+      <div><label for="b-ziel">Hedef</label><input type="number" id="b-ziel" min="1" inputmode="numeric" value="10"></div>
+      <div><label for="b-einheit">Birim</label>
+        <select id="b-einheit">
+          <option value="sayfa">sayfa</option>
+          <option value="bölüm">bölüm</option>
+          <option value="cüz">cüz</option>
+          <option value="dakika">dakika</option>
+          <option value="">sadece işaretle</option>
+        </select></div>
+    </div>
+    <p class="hinweis" id="b-zielhinweis">Günde 10 sayfa.</p>
+    <div class="zwei" id="b-seiten">
+      <div><label for="b-gesamt">Toplam sayfa (isteğe bağlı)</label><input type="number" id="b-gesamt" min="1" inputmode="numeric" placeholder="–"></div>
+      <div><label for="b-aktuell">Şu anki sayfa</label><input type="number" id="b-aktuell" min="0" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div class="aktionen">
+      <button class="btn gefahr links" value="loeschen" id="b-loeschen" formnovalidate hidden>Sil</button>
+      <button class="btn" value="iptal" formnovalidate>Vazgeç</button>
+      <button class="btn voll" value="ok">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Dialog: Lesen eintragen -->
+<dialog id="d-lesen">
+  <form method="dialog">
+    <h3 id="l-titel">Okuma ekle</h3>
+    <label for="l-menge" id="l-mengelabel">Kaç sayfa?</label>
+    <input type="number" id="l-menge" min="1" inputmode="numeric" required>
+    <label for="l-datum">Tarih</label>
+    <input type="date" id="l-datum" required>
+    <div class="aktionen">
+      <button class="btn" value="iptal" formnovalidate>Vazgeç</button>
+      <button class="btn voll" value="ok">Ekle</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Geri al</button></div>
+
+<script>
+"use strict";
+const KEY = "ngi-takip-v1";
+const NAMAZ = [["sabah","Sabah"],["ogle","Öğle"],["ikindi","İkindi"],["aksam","Akşam"],["yatsi","Yatsı"],["vitir","Vitir"]];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n.toLocaleString("tr-TR");
+
+/* ---------- Datum ---------- */
+const pad = n => String(n).padStart(2, "0");
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()+n); return x; };
+const heute = () => addDays(new Date(), 0);
+const wocheStart = d => addDays(d, -((d.getDay()+6) % 7));
+const TAGE = ["Pz","Pt","Sa","Ça","Pe","Cu","Ct"];
+
+/* ---------- Speicher ---------- */
+function leer() {
+  return { v:1, kaza:{ schuld:Object.fromEntries(NAMAZ.map(([k]) => [k,0])), tage:{} }, buecher:[], lesen:{} };
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || leer(); } catch { S = leer(); }
+function speichern() { localStorage.setItem(KEY, JSON.stringify(S)); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+/* Rückgängig: Zustand vor der Aktion merken */
+let undoStand = null, toastTimer;
+function aktion(text, fn) {
+  const vorher = JSON.stringify(S);
+  fn(); speichern(); render();
+  undoStand = vorher;
+  const t = $("#toast"); t.querySelector("span").textContent = text; t.classList.add("zeigen");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("zeigen"), 4500);
+}
+$("#toast button").onclick = () => {
+  if (undoStand) { S = JSON.parse(undoStand); undoStand = null; speichern(); render(); }
+  $("#toast").classList.remove("zeigen");
+};
+
+/* ---------- Kaza ---------- */
+function kilinan(k) { let s = 0; for (const t of Object.values(S.kaza.tage)) s += t[k] || 0; return s; }
+function kazaPlus(k, n = 1) {
+  const t = dkey(heute());
+  const tag = S.kaza.tage[t] || (S.kaza.tage[t] = {});
+  tag[k] = (tag[k] || 0) + n;
+}
+function kazaMinus(k) {
+  // vom jüngsten Tag mit einem Eintrag abziehen
+  const tage = Object.keys(S.kaza.tage).sort().reverse();
+  for (const t of tage) {
+    if (S.kaza.tage[t][k] > 0) {
+      S.kaza.tage[t][k]--;
+      if (!S.kaza.tage[t][k]) delete S.kaza.tage[t][k];
+      if (!Object.keys(S.kaza.tage[t]).length) delete S.kaza.tage[t];
+      return true;
+    }
+  }
+  return false;
+}
+
+function renderKaza() {
+  const el = $("#kaza-inhalt");
+  const schuld = S.kaza.schuld;
+  const gesamtSchuld = NAMAZ.reduce((s,[k]) => s + (schuld[k]||0), 0);
+  if (!gesamtSchuld) {
+    el.innerHTML = `<div class="kart leer"><b>Henüz kaza borcu girilmedi</b>
+      Borcunu tarih aralığıyla, süreyle veya elle girebilirsin.<br><br>
+      <button class="btn voll" data-akt="einrichten">Borcu hesapla</button></div>`;
+    return;
+  }
+  const done = Object.fromEntries(NAMAZ.map(([k]) => [k, kilinan(k)]));
+  const gesamtDone = NAMAZ.reduce((s,[k]) => s + Math.min(done[k], schuld[k]||0), 0);
+  const rest = gesamtSchuld - gesamtDone;
+  const heuteTag = S.kaza.tage[dkey(heute())] || {};
+  const heuteN = Object.values(heuteTag).reduce((a,b) => a+b, 0);
+  // Tempo: Durchschnitt der letzten 30 Tage
+  // Zeitraum: seit dem ersten Eintrag, höchstens 30 Tage
+  const erster = Object.keys(S.kaza.tage).sort()[0];
+  const spanne = erster ? Math.min(30, Math.round((heute() - parse(erster)) / 864e5) + 1) : 30;
+  let n30 = 0; for (let i = 0; i < spanne; i++) { const t = S.kaza.tage[dkey(addDays(heute(), -i))]; if (t) n30 += Object.values(t).reduce((a,b)=>a+b,0); }
+  let tempo = "";
+  if (rest > 0 && n30 > 0) {
+    const tageRest = Math.ceil(rest / (n30/spanne));
+    const ende = addDays(heute(), tageRest);
+    tempo = `Bu tempoyla (günde ~${(n30/spanne).toLocaleString("tr-TR",{maximumFractionDigits:1})}) bitiş: ${ende.toLocaleDateString("tr-TR",{month:"long",year:"numeric"})}`;
+  } else if (rest === 0) tempo = "Elhamdülillah, bütün kaza borcu tamamlandı.";
+  const pct = gesamtSchuld ? gesamtDone / gesamtSchuld * 100 : 0;
+  const hatGanzTag = NAMAZ.some(([k]) => (schuld[k]||0) - done[k] > 0);
+
+  let html = `<div class="kart summe">
+      <div class="klein">Kalan kaza namazı</div>
+      <div class="zahl">${fmt(rest)}</div>
+      <div class="klein">${fmt(gesamtDone)} / ${fmt(gesamtSchuld)} kılındı · bugün ${fmt(heuteN)}</div>
+      <div class="balken"><i style="width:${pct.toFixed(2)}%"></i></div>
+      <div class="klein">${tempo || "Bugün ilk kazanı kıl, tempo burada görünecek."}</div>
+      <button class="btn klein" data-akt="tag" ${hatGanzTag ? "" : "disabled"}>+ 1 günlük kaza kıldım</button>
+    </div><h2>Vakitler</h2>`;
+  for (const [k, name] of NAMAZ) {
+    const s = schuld[k] || 0;
+    if (!s) continue;
+    const d = Math.min(done[k], s), r = s - d;
+    html += `<div class="kart namaz ${r ? "" : "fertig"}">
+      <div><h3>${name}</h3><div class="info">${fmt(d)} / ${fmt(s)} kılındı${heuteTag[k] ? ` · bugün ${heuteTag[k]}` : ""}</div></div>
+      <div class="knoepfe">
+        <button class="btn rund" data-akt="minus" data-k="${k}" aria-label="${name}: bir geri al" ${done[k] ? "" : "disabled"}>−</button>
+        <button class="btn voll rund plus" data-akt="plus" data-k="${k}" aria-label="${name}: bir kaza kıldım" ${r ? "" : "disabled"}>+1</button>
+      </div>
+      <div class="rest" style="grid-column:1/-1;margin-top:6px">${fmt(r)}<small>kaldı</small></div>
+      <div class="balken"><i style="width:${(d/s*100).toFixed(2)}%"></i></div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+$("#kaza-inhalt").addEventListener("click", e => {
+  const b = e.target.closest("button[data-akt]"); if (!b) return;
+  const k = b.dataset.k, name = k && NAMAZ.find(n => n[0] === k)[1];
+  if (b.dataset.akt === "plus") aktion(`${name} kazası eklendi`, () => kazaPlus(k));
+  else if (b.dataset.akt === "minus") aktion(`${name}: bir kayıt silindi`, () => kazaMinus(k));
+  else if (b.dataset.akt === "tag") aktion("1 günlük kaza eklendi", () => {
+    for (const [k] of NAMAZ) if ((S.kaza.schuld[k]||0) - kilinan(k) > 0) kazaPlus(k);
+  });
+  else if (b.dataset.akt === "einrichten") kazaDialog();
+});
+
+/* Kaza-Dialog */
+const dK = $("#d-kaza");
+$("#k-elle").innerHTML = NAMAZ.map(([k,n]) => `<div><label for="k-e-${k}">${n}</label><input type="number" id="k-e-${k}" min="0" inputmode="numeric"></div>`).join("");
+function kModus() { return dK.querySelector("input[name=modus]:checked").value; }
+function kTage() {
+  const m = kModus(); let t = 0;
+  if (m === "tarih") {
+    const v = $("#k-von").value, b = $("#k-bis").value;
+    if (v && b) t = Math.round((parse(b) - parse(v)) / 864e5);
+  } else if (m === "sure") {
+    t = (+$("#k-jahre").value||0)*365 + (+$("#k-monate").value||0)*30 + (+$("#k-tage").value||0);
+  }
+  return Math.max(0, t - (+$("#k-minus").value||0));
+}
+function kUpdate() {
+  const m = kModus();
+  dK.querySelectorAll("[data-modus]").forEach(x => x.hidden = !x.dataset.modus.split(" ").includes(m));
+  const t = kTage(), vit = $("#k-vitir").checked;
+  $("#k-ergebnis").innerHTML = t
+    ? `<b>${fmt(t)} gün</b> → her vakitten ${fmt(t)} kaza, toplam <b>${fmt(t*(vit?6:5))}</b> namaz`
+    : "Tarihleri veya süreyi gir.";
+}
+dK.addEventListener("input", kUpdate);
+function kazaDialog() {
+  for (const [k] of NAMAZ) $("#k-e-"+k).value = S.kaza.schuld[k] || "";
+  if (NAMAZ.some(([k]) => S.kaza.schuld[k])) dK.querySelector("input[value=elle]").checked = true;
+  $("#k-bis").value ||= dkey(heute());
+  kUpdate(); dK.returnValue = ""; dK.showModal();
+}
+dK.addEventListener("close", () => {
+  if (dK.returnValue !== "ok") return;
+  const m = kModus(), neu = {};
+  if (m === "elle") for (const [k] of NAMAZ) neu[k] = Math.max(0, Math.floor(+$("#k-e-"+k).value || 0));
+  else { const t = kTage(); for (const [k] of NAMAZ) neu[k] = (k === "vitir" && !$("#k-vitir").checked) ? 0 : t; }
+  aktion("Kaza borcu kaydedildi", () => { S.kaza.schuld = neu; });
+});
+$("#kaza-einrichten2").onclick = () => { zeige("kaza"); kazaDialog(); };
+
+/* ---------- Okuma ---------- */
+const einheitTxt = (b, n) => b.einheit ? `${fmt(n)} ${b.einheit}` : (n ? "okundu" : "okunmadı");
+function summe(b, von, tage) {
+  const r = S.lesen[b.id] || {}; let s = 0;
+  for (let i = 0; i < tage; i++) s += r[dkey(addDays(von, i))] || 0;
+  return s;
+}
+function periode(b, d) { return b.freq === "daily" ? { von:d, tage:1 } : { von:wocheStart(d), tage:7 }; }
+function ziel(b) { return b.einheit ? b.ziel : 1; }
+function serie(b) {
+  const schritt = b.freq === "daily" ? 1 : 7;
+  let p = periode(b, heute()).von, n = 0;
+  if (summe(b, p, schritt) >= ziel(b)) n++;
+  p = addDays(p, -schritt);
+  while (n < 5000 && summe(b, p, schritt) >= ziel(b)) { n++; p = addDays(p, -schritt); }
+  return n;
+}
+function renderOkuma() {
+  const el = $("#okuma-inhalt");
+  if (!S.buecher.length) {
+    el.innerHTML = `<div class="kart leer" style="margin-top:16px"><b>Henüz kitap yok</b>
+      Günlük veya haftalık okuduğun kitapları ekle, hedefini belirle ve her gün işaretle.</div>`;
+    return;
+  }
+  let html = "";
+  for (const [freq, titel] of [["daily","Günlük"],["weekly","Haftalık"]]) {
+    const liste = S.buecher.filter(b => b.freq === freq);
+    if (!liste.length) continue;
+    const erledigt = liste.filter(b => summe(b, periode(b,heute()).von, periode(b,heute()).tage) >= ziel(b)).length;
+    html += `<h2>${titel} · ${erledigt}/${liste.length}</h2>`;
+    for (const b of liste) html += buchKarte(b);
+  }
+  el.innerHTML = html;
+}
+function buchKarte(b) {
+  const p = periode(b, heute()), ist = summe(b, p.von, p.tage), z = ziel(b), ok = ist >= z;
+  const wann = b.freq === "daily" ? "bugün" : "bu hafta";
+  const sr = serie(b);
+  // Punkte: letzte 7 Tage oder letzte 8 Wochen
+  let punkte = "";
+  if (b.freq === "daily") {
+    for (let i = 6; i >= 0; i--) { const d = addDays(heute(), -i), s = summe(b, d, 1);
+      punkte += `<span class="${s >= z ? "voll" : s ? "teil" : ""}">${TAGE[d.getDay()]}</span>`; }
+  } else {
+    for (let i = 7; i >= 0; i--) { const d = addDays(wocheStart(heute()), -7*i), s = summe(b, d, 7);
+      punkte += `<span class="${s >= z ? "voll" : s ? "teil" : ""}">${i ? d.getDate()+"." : "bu"}</span>`; }
+  }
+  let gesamt = "";
+  if (b.gesamt) {
+    const pct = Math.min(100, (b.aktuell||0) / b.gesamt * 100);
+    gesamt = `<div class="gesamt"><div class="zeile"><span>Sayfa ${fmt(b.aktuell||0)} / ${fmt(b.gesamt)}</span>
+      <span>%${Math.floor(pct)}${b.hatim ? ` · ${b.hatim}. hatim tamam` : ""}</span></div>
+      <div class="balken" style="margin:6px 0 0"><i style="width:${pct.toFixed(1)}%"></i></div>
+      ${(b.aktuell||0) >= b.gesamt ? `<div class="reihe"><button class="btn klein voll" data-akt="hatim" data-id="${b.id}">Hatim tamam · baştan başla</button></div>` : ""}</div>`;
+  }
+  const knoepfe = b.einheit
+    ? `<button class="btn klein voll" data-akt="plus" data-id="${b.id}" data-n="${Math.max(1, z - ist)}" ${ok ? "hidden" : ""}>+${fmt(Math.max(1, z - ist))} ${esc(b.einheit)}</button>
+       <button class="btn klein" data-akt="plus" data-id="${b.id}" data-n="1">+1</button>
+       <button class="btn klein" data-akt="dialog" data-id="${b.id}">Başka…</button>`
+    : `<button class="btn klein ${ok ? "" : "voll"}" data-akt="toggle" data-id="${b.id}">${ok ? "İşareti kaldır" : `Okudum ✓`}</button>
+       <button class="btn klein" data-akt="dialog" data-id="${b.id}">Başka gün…</button>`;
+  return `<div class="kart buch ${ok ? "erfuellt" : ""}">
+    <div class="kopf"><div><h3 data-akt="edit" data-id="${b.id}">${esc(b.name)}</h3>
+      <div class="ziel">${b.einheit ? `Hedef: ${b.freq==="daily"?"günde":"haftada"} ${einheitTxt(b, b.ziel)}` : `${b.freq==="daily"?"Her gün":"Her hafta"} oku`}</div></div>
+      <div class="haken" aria-label="${ok ? "hedef tamam" : "hedef açık"}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div></div>
+    ${b.einheit ? `<div class="balken gruen"><i style="width:${Math.min(100, ist/z*100).toFixed(1)}%"></i></div>` : ""}
+    <div class="zeile"><span>${b.einheit ? `${wann} ${fmt(ist)} / ${einheitTxt(b, z)}` : (ok ? `${wann} okundu` : `${wann} henüz okunmadı`)}</span>
+      ${sr ? `<span class="serie">${sr} ${b.freq==="daily"?"gün":"hafta"} üst üste</span>` : ""}</div>
+    <div class="punkte" aria-hidden="true">${punkte}</div>
+    ${gesamt}
+    <div class="reihe">${knoepfe}</div>
+  </div>`;
+}
+function lesenPlus(b, n, datum = dkey(heute())) {
+  const r = S.lesen[b.id] || (S.lesen[b.id] = {});
+  r[datum] = (r[datum] || 0) + n;
+  if (r[datum] <= 0) delete r[datum];
+  if (b.gesamt && b.einheit === "sayfa") b.aktuell = Math.max(0, Math.min(b.gesamt, (b.aktuell||0) + n));
+}
+const buch = id => S.buecher.find(b => b.id === id);
+$("#okuma-inhalt").addEventListener("click", e => {
+  const t = e.target.closest("[data-akt]"); if (!t) return;
+  const b = buch(t.dataset.id); if (!b) return;
+  switch (t.dataset.akt) {
+    case "plus": { const n = +t.dataset.n; aktion(`${b.name}: +${einheitTxt(b, n)}`, () => lesenPlus(b, n)); break; }
+    case "toggle": { const ist = summe(b, heute(), 1);
+      aktion(ist ? `${b.name}: işaret kaldırıldı` : `${b.name}: okundu`, () => lesenPlus(b, ist ? -ist : 1)); break; }
+    case "dialog": lesenDialog(b); break;
+    case "edit": buchDialog(b); break;
+    case "hatim": aktion(`${b.name}: hatim kaydedildi`, () => { b.hatim = (b.hatim||0) + 1; b.aktuell = 0; }); break;
+  }
+});
+
+/* Buch-Dialog */
+const dB = $("#d-buch"); let editId = null;
+function bHinweis() {
+  const f = dB.querySelector("input[name=freq]:checked").value, e = $("#b-einheit").value;
+  $("#b-ziel").disabled = !e;
+  $("#b-seiten").hidden = e !== "sayfa";
+  $("#b-zielhinweis").textContent = e ? `${f==="daily"?"Günde":"Haftada"} ${+$("#b-ziel").value||0} ${e}.` : `${f==="daily"?"Her gün":"Her hafta"} bir kere işaretle.`;
+}
+dB.addEventListener("input", bHinweis);
+function buchDialog(b) {
+  editId = b ? b.id : null;
+  $("#b-titel").textContent = b ? "Kitabı düzenle" : "Yeni kitap";
+  $("#b-loeschen").hidden = !b;
+  $("#b-name").value = b ? b.name : "";
+  dB.querySelector(`input[name=freq][value=${b ? b.freq : "daily"}]`).checked = true;
+  $("#b-ziel").value = b ? b.ziel : 10;
+  $("#b-einheit").value = b ? b.einheit : "sayfa";
+  $("#b-gesamt").value = b && b.gesamt || "";
+  $("#b-aktuell").value = b && b.aktuell || "";
+  bHinweis(); dB.returnValue = ""; dB.showModal();
+}
+$("#buch-neu").onclick = () => buchDialog(null);
+dB.addEventListener("close", () => {
+  const v = dB.returnValue;
+  if (v === "loeschen") {
+    const b = buch(editId);
+    if (b && confirm(`„${b.name}“ ve bütün kayıtları silinsin mi?`))
+      aktion(`${b.name} silindi`, () => { S.buecher = S.buecher.filter(x => x.id !== editId); delete S.lesen[editId]; });
+    return;
+  }
+  if (v !== "ok") return;
+  const name = $("#b-name").value.trim(); if (!name) return;
+  const daten = {
+    name, freq: dB.querySelector("input[name=freq]:checked").value,
+    einheit: $("#b-einheit").value, ziel: Math.max(1, Math.floor(+$("#b-ziel").value || 1)),
+    gesamt: $("#b-einheit").value === "sayfa" ? (Math.floor(+$("#b-gesamt").value) || null) : null,
+    aktuell: Math.max(0, Math.floor(+$("#b-aktuell").value || 0))
+  };
+  if (editId) aktion("Kaydedildi", () => Object.assign(buch(editId), daten));
+  else aktion(`${name} eklendi`, () => S.buecher.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), hatim:0, ...daten }));
+});
+
+/* Lesen-Dialog (andere Menge / anderer Tag) */
+const dL = $("#d-lesen"); let lesenId = null;
+function lesenDialog(b) {
+  lesenId = b.id;
+  $("#l-titel").textContent = b.name;
+  $("#l-mengelabel").textContent = b.einheit ? `Kaç ${b.einheit}?` : "Okundu olarak işaretlenecek gün";
+  $("#l-menge").hidden = !b.einheit;
+  $("#l-menge").required = !!b.einheit;
+  $("#l-menge").value = b.einheit ? "" : 1;
+  $("#l-datum").value = dkey(heute()); $("#l-datum").max = dkey(heute());
+  dL.returnValue = ""; dL.showModal();
+  if (b.einheit) $("#l-menge").focus();
+}
+dL.addEventListener("close", () => {
+  if (dL.returnValue !== "ok") return;
+  const b = buch(lesenId), n = b.einheit ? Math.floor(+$("#l-menge").value) : 1, d = $("#l-datum").value;
+  if (!b || !n || !d) return;
+  if (!b.einheit && (S.lesen[b.id]||{})[d]) return;
+  const tagTxt = d === dkey(heute()) ? "" : ` (${parse(d).toLocaleDateString("tr-TR",{day:"numeric",month:"short"})})`;
+  aktion(`${b.name}: +${einheitTxt(b, n)}${tagTxt}`, () => lesenPlus(b, n, d));
+});
+
+/* ---------- Einstellungen ---------- */
+$("#export").onclick = () => {
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `takip-yedek-${dkey(heute())}.json`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("#import").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !d.kaza || !Array.isArray(d.buecher)) throw 0;
+    if (confirm("Yedek yüklensin mi? Şu anki veriler yedekteki verilerle değiştirilir."))
+      aktion("Yedek yüklendi", () => { S = d; });
+  } catch { alert("Bu dosya geçerli bir Takip yedeği değil."); }
+};
+$("#reset").onclick = () => {
+  if (confirm("Bütün kaza ve okuma kayıtları silinsin mi?")) aktion("Her şey silindi", () => { S = leer(); });
+};
+
+/* ---------- Navigation ---------- */
+const TITEL = { kaza:"Kaza Takibi", okuma:"Okuma Takibi", ayar:"Ayarlar" };
+function zeige(v) {
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("aktiv", x.id === "v-"+v));
+  document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.view === v));
+  $("#titel").textContent = TITEL[v];
+  localStorage.setItem(KEY + "-tab", v);
+  scrollTo(0, 0);
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => zeige(b.dataset.view));
+
+function render() {
+  $("#datum").textContent = new Date().toLocaleDateString("tr-TR", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  renderKaza(); renderOkuma();
+}
+zeige(localStorage.getItem(KEY + "-tab") || "kaza");
+render();
+// Datum wechselt (App bleibt offen über Mitternacht oder kommt aus dem Hintergrund)
+let letzterTag = dkey(heute());
+document.addEventListener("visibilitychange", () => { if (!document.hidden && dkey(heute()) !== letzterTag) { letzterTag = dkey(heute()); render(); } });
+setInterval(() => { if (dkey(heute()) !== letzterTag) { letzterTag = dkey(heute()); render(); } }, 60000);
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
