@@ -8,6 +8,7 @@ Online: https://nextgeniman.github.io/
 - `img/logo.png`: NGI-Logo
 - `video/`: drei kurze Szenen (MP4 ohne Ton, mit Standbild) aus einem Freitagabend
 - `fonts/`: lokal eingebundene Schriften (Unbounded, Literata; SIL Open Font License 1.1, Lizenztexte im Ordner)
+- `DESIGN.md`: Stilvorlage „anthropic“ von getdesign.md (`npx getdesign add anthropic`) als Referenz für KI-Agenten
 
 Platzhalter in eckigen Klammern `[...]` (Adresse, E-Mail, Impressum, Datenschutz) vor der Bewerbung der Seite ausfüllen.
 
