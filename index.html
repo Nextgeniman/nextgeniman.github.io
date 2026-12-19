@@ -102,6 +102,13 @@ h2{font-size:clamp(28px,3vw,42px);font-weight:600;line-height:1.12;letter-spacin
 .ziffern span{display:block;margin-top:6px;font:400 12px/16px var(--sans);color:var(--muted)}
 .termin-ort{margin:0;padding-top:16px;border-top:1px solid var(--hair);font:400 15px/22px var(--sans);color:var(--muted)}
 .termin.jetzt .ziffern{display:none}
+.termin-info{margin:0;display:grid;gap:0}
+.termin-info div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--hair)}
+.termin-info div:last-child{border-bottom:1px solid var(--hair)}
+.termin-info dt{font:400 14px/21px var(--sans);color:var(--muted)}
+.termin-info dd{margin:0;font:600 15px/21px var(--sans)}
+.termin-info[hidden],.termin-info div[hidden]{display:none}
+.termin .btn{align-self:flex-start}
 
 /* Abschnitte */
 section{padding:clamp(72px,8vw,112px) 0;scroll-margin-top:76px}
@@ -163,6 +170,21 @@ details[open] .plus{transform:rotate(45deg);background:var(--oat-strong)}
 .extra h3{font:700 21px/27px var(--sans)}
 .extra p{margin:0;color:var(--muted);font:400 17px/1.5 var(--serif)}
 
+/* Einblicke */
+.rubriken{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:clamp(40px,5vw,64px)}
+.rubrik{margin:0}
+.rubrik h3{font:700 21px/27px var(--sans);margin:16px 2px 4px}
+.rubrik p{margin:0 2px;color:var(--muted);font:400 15px/22px var(--sans)}
+.fotos{aspect-ratio:4/5;border-radius:16px;background:var(--oat);border:1px dashed var(--oat-strong);display:grid;place-items:center;color:var(--subtle);font:400 13px/20px var(--mono);letter-spacing:.02em;text-transform:uppercase}
+
+/* Häufige Fragen */
+.faq{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;max-width:860px;border-top:1px solid var(--hair-strong)}
+.faq li{border-bottom:1px solid var(--hair-strong)}
+.faq summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:16px;align-items:center;padding:22px 2px;cursor:pointer;font:600 clamp(17px,1.4vw,19px)/1.35 var(--sans)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--hair-strong)}
+.faq p{margin:0;padding:0 48px 24px 2px;max-width:40em;color:var(--muted);font:400 18px/1.55 var(--serif)}
+
 /* Kommen & Kontakt */
 .kontakt>div{max-width:720px}
 .fakten{margin:40px 0 0}
@@ -170,6 +192,8 @@ details[open] .plus{transform:rotate(45deg);background:var(--oat-strong)}
 .fakten div:last-child{border-bottom:1px solid var(--hair)}
 .fakten dt{font:600 15px/1.5 var(--sans);color:var(--muted)}
 .fakten dd{margin:0}
+.kontakt-dm{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.kontakt-dm p{margin:0;color:var(--muted);font:400 15px/22px var(--sans)}
 
 footer{background:var(--ink);color:var(--subtle);font:400 13px/20px var(--sans);letter-spacing:.01em;padding:56px 0 48px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
@@ -189,7 +213,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
   .menu a{display:flex;height:auto;padding:14px 2px;border-radius:0;background:none;border:0;border-top:1px solid var(--hair);font-size:16px;color:var(--ink)}
   .burger{display:inline-flex}
   .nav .btn{display:none}
-  .schritte,.wochen,.extras{grid-template-columns:minmax(0,1fr)}
+  .schritte,.wochen,.extras,.rubriken{grid-template-columns:minmax(0,1fr)}
+  .fotos{aspect-ratio:16/10}
   .schritte{gap:28px}
   .fragen li{grid-template-columns:minmax(0,1fr)}
   .wort li{grid-template-columns:minmax(0,1fr)}
@@ -228,6 +253,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
       <li><a href="#abend">Der Abend</a></li>
       <li><a href="#leitfragen">Leitfragen</a></li>
       <li><a href="#programm">Programm</a></li>
+      <li><a href="#faq">FAQ</a></li>
       <li><a href="#kommen">Kommen</a></li>
     </ul>
     <a class="btn voll" href="#kommen">Freitag, 20 Uhr</a>
@@ -258,6 +284,11 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
           <div><b id="cd-m">–</b><span>Minuten</span></div>
           <div><b id="cd-s">–</b><span>Sekunden</span></div>
         </div>
+        <dl class="termin-info" id="termin-info">
+          <div><dt>Buch</dt><dd id="cd-buch"></dd></div>
+          <div id="cd-prog-zeile"><dt>Danach</dt><dd id="cd-prog"></dd></div>
+        </dl>
+        <a class="btn" href="ngi-ders.ics" download>In meinen Kalender</a>
         <p class="termin-ort">Rheydt, Mönchengladbach</p>
       </div>
     </div>
@@ -305,7 +336,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
   <section id="leitfragen">
     <div class="wrap">
       <h2>Große Fragen, klare Antworten.</h2>
-      <p class="lead">Vier Blocks, vier Bücher zu je vier Wochen. Regelmäßig eine Frage aus unserem Leben, und wir beantworten sie mit der Risale-i Nur. Tippe auf eine Frage für einen Vorgeschmack.</p>
+      <p class="lead">Vier Blöcke, vier Bücher zu je vier Wochen. Regelmäßig eine Frage aus unserem Leben, und wir beantworten sie mit der Risale-i Nur. Tippe auf eine Frage für einen Vorgeschmack.</p>
       <p class="zaehler mono" aria-hidden="true"><span>4 Blöcke</span><span>16 Wochen</span></p>
       <ol class="fragen">
         <li><details name="leitfrage"><summary><small class="mono">Block 1</small><q>Briefe</q><span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></span></summary>
@@ -344,6 +375,32 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
     </div>
   </section>
 
+  <section class="linie" id="einblicke">
+    <div class="wrap">
+      <h2>Einblicke in unsere Gemeinschaft.</h2>
+      <div class="rubriken">
+        <figure class="rubrik"><div class="fotos">Fotos folgen</div><figcaption><h3>Gemeinsamer Ders</h3><p>Lesen, fragen, verstehen.</p></figcaption></figure>
+        <figure class="rubrik"><div class="fotos">Fotos folgen</div><figcaption><h3>Gemeinschaft</h3><p>Kaffee, Çay und Muhabbet.</p></figcaption></figure>
+        <figure class="rubrik"><div class="fotos">Fotos folgen</div><figcaption><h3>Aktivitäten</h3><p>Zusammen raus, zusammen wachsen.</p></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="linie" id="faq">
+    <div class="wrap">
+      <h2>Häufige Fragen.</h2>
+      <p class="lead">Zum ersten Mal dabei? Hier sind die Antworten auf das, was Neue am häufigsten fragen.</p>
+      <ol class="faq">
+        <li><details name="faq"><summary>Muss ich mich vorher anmelden?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></span></summary><p>Nein, komm einfach alleine oder mit Freunden vorbei.</p></details></li>
+        <li><details name="faq"><summary>Muss ich religiöses Vorwissen haben?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></span></summary><p>Nein, es wird nichts vorausgesetzt.</p></details></li>
+        <li><details name="faq"><summary>Gibt es eine Altersgrenze?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></span></summary><p>Idealerweise bist du zwischen 15 und 35 Jahre alt.</p></details></li>
+        <li><details name="faq"><summary>In welcher Sprache findet der Ders statt?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></span></summary><p>Komplett auf Deutsch.</p></details></li>
+        <li><details name="faq"><summary>Kostet die Teilnahme etwas?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></span></summary><p>Nein. Die Teilnahme ist komplett und dauerhaft kostenlos.</p></details></li>
+        <li><details name="faq"><summary>Wie lange dauert ein Abend?<span class="plus" aria-hidden="true"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></span></summary><p>Der Abend beginnt immer um 20 Uhr und endet unterschiedlich: mal um 22 Uhr, mal auch erst um Mitternacht.</p></details></li>
+      </ol>
+    </div>
+  </section>
+
   <section class="linie" id="kommen">
     <div class="wrap kontakt">
       <div>
@@ -351,9 +408,13 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
         <p class="lead">Zum ersten Mal dabei, eine Frage oder jemanden zum Mitbringen? Melde dich einfach.</p>
         <dl class="fakten">
           <div><dt>Wann</dt><dd>Jeden Freitag, 20 Uhr.</dd></div>
-          <div><dt>Wo</dt><dd>41236 Mönchengladbach-Rheydt</dd></div>
+          <div><dt>Wo</dt><dd>41236 Mönchengladbach-Rheydt, die genaue Adresse bekommst du per DM</dd></div>
           <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/nextgeniman/" target="_blank" rel="noopener">@nextgeniman</a></dd></div>
         </dl>
+        <div class="kontakt-dm">
+          <a class="btn voll" href="https://ig.me/m/nextgeniman" target="_blank" rel="noopener">Adresse per DM anfragen</a>
+          <p>Schreib uns auf Instagram, wir antworten dir persönlich.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -394,6 +455,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 
 // Countdown bis zum nächsten Ders (Freitag 20 Uhr, Zeit in Rheydt); Freitag 20–22 Uhr läuft der Ders
 (function(){
+  const BUECHER=['Briefe','Briefsammlung aus Barla','Die einzigartigen Werke','Mesnevi des Lichts'],PROGRAMM=['Spieleabend','Debattierabend','Offener Abend','Retreat'];
   const karte=document.getElementById('termin'),tag=document.getElementById('naechster');
   const z={t:document.getElementById('cd-t'),h:document.getElementById('cd-h'),m:document.getElementById('cd-m'),s:document.getElementById('cd-s')};
   function berlin(){
@@ -408,7 +470,12 @@ document.getElementById('year').textContent=new Date().getFullYear();
     karte.classList.toggle('jetzt',jetzt);
     const ziel=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+bis,20,0,0));
     const text=jetzt?'Jetzt gerade: Ders in Rheydt. Komm vorbei!':bis===0?'Heute, 20 Uhr':ziel.toLocaleDateString('de-DE',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'})+', 20\u00a0Uhr';
-    if(text!==alt){tag.textContent=alt=text}
+    if(text!==alt){tag.textContent=alt=text;
+      // Buch nach Monat (Jan Briefe, Feb Barla, Mär Einzigartige Werke, Apr Mesnevi, dann von vorn), Programm nach Freitag im Monat
+      const d=jetzt?n:ziel,nr=Math.ceil(d.getUTCDate()/7);
+      document.getElementById('cd-buch').textContent=BUECHER[d.getUTCMonth()%4];
+      document.getElementById('cd-prog').textContent=PROGRAMM[nr-1]||'';
+      document.getElementById('cd-prog-zeile').hidden=!PROGRAMM[nr-1];}
     if(jetzt)return;
     const r=Math.max(0,Math.floor((ziel-n)/1000)),p=v=>String(v).padStart(2,'0');
     z.t.textContent=Math.floor(r/86400);z.h.textContent=p(Math.floor(r%86400/3600));z.m.textContent=p(Math.floor(r%3600/60));z.s.textContent=p(r%60);
