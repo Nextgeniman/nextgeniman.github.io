@@ -6,7 +6,8 @@
 <title>NGI – Nextgeniman: Risale-i Nur in Rheydt</title>
 <meta name="description" content="NGI – Nextgeniman: Risale-i Nur Ders, Sohbet und Çay. Jeden Freitag um 20 Uhr in Rheydt. Glauben verstehen, gemeinsam.">
 <meta name="theme-color" content="#faf9f5">
-<link rel="icon" href="img/logo.png">
+<link rel="icon" href="img/ngi.svg" type="image/svg+xml">
+<link rel="icon" href="img/logo.png" type="image/png">
 <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -71,7 +72,9 @@ h2{font-size:clamp(28px,3vw,42px);font-weight:600;line-height:1.12;letter-spacin
 /* Kopfzeile */
 .nav{position:sticky;top:0;z-index:20;background:rgba(250,249,245,.94);backdrop-filter:blur(8px)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
-.nav .logo{height:34px;width:auto;mix-blend-mode:multiply}
+.marke{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+.zeichen{display:block;height:24px;width:auto;fill:currentColor}
+.marke span{font:600 12px/1 var(--sans);letter-spacing:.32em;margin-right:-.32em}
 .menu{display:flex;gap:6px;list-style:none;margin:0;padding:0}
 .menu a{display:inline-flex;align-items:center;height:28px;padding:0 14px;border-radius:999px;background:var(--oat);border:1px solid var(--oat-strong);color:var(--hair-dark);font:400 13px/1 var(--sans);letter-spacing:.01em;text-decoration:none}
 .menu a:hover,.menu a[aria-current]{background:var(--oat-strong);border-color:var(--hair);color:var(--charcoal)}
@@ -203,7 +206,8 @@ form .btn{justify-self:start}
 
 footer{background:var(--ink);color:var(--subtle);font:400 13px/20px var(--sans);letter-spacing:.01em;padding:56px 0 48px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px}
-footer .logo{height:40px;width:auto;filter:invert(1);mix-blend-mode:screen;opacity:.9}
+footer .marke{color:var(--canvas)}
+footer .zeichen{height:28px}
 footer nav{display:flex;flex-wrap:wrap;gap:24px}
 footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
 
@@ -260,7 +264,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
 
 <header class="nav">
   <div class="wrap">
-    <a href="#top" aria-label="NGI – Nextgeniman, zum Seitenanfang"><img class="logo" src="img/logo.png" alt="NGI – Nextgeniman" width="56" height="34"></a>
+    <a class="marke" href="#top" aria-label="NGI – Nextgeniman, zum Seitenanfang"><svg class="zeichen" viewBox="0 0 600 222" aria-hidden="true"><path d="M0 0H158A85 85 0 0 1 243 85V222H191V75A31 31 0 0 0 160 44H52V222H0Z"/><path d="M359 0H515V43H356A31 31 0 0 0 325 74V146A31 31 0 0 0 356 177H466V95H515V222H359A85 85 0 0 1 274 137V85A85 85 0 0 1 359 0Z"/><path d="M551 0H600V222H551Z"/></svg><span>NEXTGENIMAN</span></a>
     <ul class="menu" id="menu">
       <li><a href="#ueber">Über uns</a></li>
       <li><a href="#abend">Der Abend</a></li>
@@ -464,7 +468,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
 
 <footer>
   <div class="wrap">
-    <img class="logo" src="img/logo.png" alt="NGI – Nextgeniman" width="66" height="40">
+    <a class="marke" href="#top" aria-label="NGI – Nextgeniman, zum Seitenanfang"><svg class="zeichen" viewBox="0 0 600 222" aria-hidden="true"><path d="M0 0H158A85 85 0 0 1 243 85V222H191V75A31 31 0 0 0 160 44H52V222H0Z"/><path d="M359 0H515V43H356A31 31 0 0 0 325 74V146A31 31 0 0 0 356 177H466V95H515V222H359A85 85 0 0 1 274 137V85A85 85 0 0 1 359 0Z"/><path d="M551 0H600V222H551Z"/></svg><span>NEXTGENIMAN</span></a>
     <span>© <span id="year">2026</span> NGI – Nextgeniman, Rheydt</span>
     <nav aria-label="Rechtliches">
       <a href="https://www.instagram.com/nextgeniman/" target="_blank" rel="noopener">Instagram</a>
