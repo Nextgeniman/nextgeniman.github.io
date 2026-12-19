@@ -39,6 +39,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
   left:calc(var(--rand) + 2*var(--knopf) + 10px + 14px);right:calc(var(--rand) + var(--knopf) + 14px);bottom:calc(var(--rand) + var(--knopf)/2 - 3px);
   background:rgba(250,249,245,.14);border:1px solid rgba(232,182,74,.45);overflow:hidden}
 .balken i{display:block;height:100%;width:0;background:#f2c230;box-shadow:0 0 8px rgba(242,194,48,.7);transition:width .35s ease}
+.pad button.sprechen{border-color:rgba(250,249,245,.8);background:rgba(250,249,245,.88);color:#141413}
 .pad button.aktiv{background:rgba(250,249,245,.3)}
 .knoepfe{display:flex;gap:8px;flex-wrap:wrap}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -49,17 +50,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 <div class="spiel">
   <div class="kopf"><h2>Der Weg zur Medrese</h2></div>
   <div class="feld">
-    <canvas id="c" width="640" height="360" aria-label="Dunkles Labyrinth aus der Ich-Perspektive. In den Sackgassen warten Versuchungen, der Ausgang ist die Medrese. Steuerung mit den Pfeiltasten oder W A S D, Dua mit der Leertaste."></canvas>
+    <canvas id="c" width="640" height="360" aria-label="Dunkles Labyrinth aus der Ich-Perspektive. In den Sackgassen warten Versuchungen, der Ausgang ist die Medrese. Steuerung mit den Pfeiltasten oder W A S D, Dua mit der Leertaste, Ansprechen mit E."></canvas>
     <div class="pad links" aria-label="Drehen">
       <button data-k="links" aria-label="Nach links drehen">←</button>
       <button data-k="rechts" aria-label="Nach rechts drehen">→</button>
     </div>
     <div class="balken" id="balken" role="progressbar" aria-label="Dua bis zur Karte" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
     <div class="pad rechts">
+      <button class="dua sprechen" id="sprechen" hidden>Ansprechen</button>
       <button class="dua" id="dua" aria-label="Dua machen">Dua</button>
       <button data-k="vor" aria-label="Geradeaus laufen">↑</button>
     </div>
-    <div class="banner" id="banner" role="status"><span><b>Willkommen in der Medrese!</b> Du bist den Versuchungen entkommen.</span><button class="btn" id="weiter">Nächstes Labyrinth</button></div>
+    <div class="banner" id="banner" role="status"><span id="zieltext"><b>Willkommen in der Medrese!</b> Du bist den Versuchungen entkommen.</span><button class="btn" id="weiter">Nächstes Labyrinth</button></div>
     <div class="schild an" id="schild">
       <b>Finde den Weg zur Medrese</b>
       <p>Die Nacht ist dunkel, und in jeder Sackgasse lockt eine Versuchung. Lauf weiter, bis du das Licht der Medrese siehst.</p>
@@ -75,7 +77,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 (()=>{
 const c=document.getElementById('c'),g=c.getContext('2d'),B=c.width,H=c.height;
 const zbuf=new Float32Array(B),fdist=new Float32Array(B),taste={vor:0,zurueck:0,links:0,rechts:0};
-let level=1,map,MW,MH,S,ey,px,py,pa,licht,szenen,figuren,laeuft=false,duaZeit=-9,duaText='',duaNr=-1,duaZahl=0,karteAb=-99,last=0,zeit=0;
+let brueder=[],spur=[],lkreis,mitgenommen=0,spielerText='',spielerZeit=-9,level=1,map,MW,MH,S,ey,px,py,pa,licht,szenen,figuren,laeuft=false,duaZeit=-9,duaText='',duaNr=-1,duaZahl=0,karteAb=-99,last=0,zeit=0;
 
 // ---------- Hilfen zum Zeichnen ----------
 function leinwand(w,h,f){const o=document.createElement('canvas');o.width=w;o.height=h;const k=o.getContext('2d');f(k,w,h);return o}
@@ -150,6 +152,14 @@ const figur=(pose,o)=>leinwand(100,100,k=>mensch(k,50,96,1.05,pose,o));
 const GEBET=['stehen','ruku','stehen','secde','sitzen'].map(p=>KLEID.map(o=>figur(p,o)));
 const LESER=KLEID.map(o=>figur('lesen',o)),WINKER=figur('winken',KLEID[0]);
 const BLASEN=['Warum ist das so?','Schau mal hier!','Subhanallah!','Ach, so ist das!','Lies nochmal vor!'].map(t=>leinwand(160,40,k=>blase(k,80,32,t,13)));
+// die zehn Brüder in den Sackgassen, jeder mit eigenem Namen und eigener Kleidung
+const NAMEN=['Burak','Abdullah','Semih','Kenan','Seyidali','Arda','Ahmed','Said','Mohammed','Fahreddin'];
+const TRACHT=[{kl:'#1f1f24',hose:'#2d3d66',haut:'#e0b58f'},{kl:'#8c1d24',hose:'#2a2a2e',haut:'#c99a6e'},{kl:'#5b5e66',hose:'#233558',haut:'#a8774f'},{kl:'#2f4f3a',hose:'#1d1d22',haut:'#8a5a3a'},{kl:'#c47a2c',hose:'#2a2a2e',haut:'#e0b58f'},
+ {kl:'#3b5b8c',hose:'#1f1f24',haut:'#c99a6e'},{kl:'#6b3a6b',hose:'#2d3d66',haut:'#a8774f'},{kl:'#d9d4c7',hose:'#3a3a3a',haut:'#8a5a3a',bart:1},{kl:'#245e5e',hose:'#1d1d22',haut:'#e0b58f',bart:1},{kl:'#7a6a3a',hose:'#2a2a2e',haut:'#c99a6e',bart:1}];
+const BRUDER_STEHT=TRACHT.map(o=>figur('stehen',o)),BRUDER_SITZT=TRACHT.map(o=>figur('lesen',o));
+const NAMENSSCHILD=NAMEN.map(n=>leinwand(120,24,k=>{k.font='600 13px Inter,system-ui,sans-serif';const w=k.measureText(n).width+16;k.fillStyle='rgba(20,20,19,.82)';k.beginPath();k.roundRect(60-w/2,2,w,20,10);k.fill();k.fillStyle='#faf9f5';k.textAlign='center';k.textBaseline='middle';k.fillText(n,60,12.5)}));
+const SAETZE=['Komm mit in die Medrese!','Hier draußen ist es gefährlich!','Komm mit Bruder!'];
+const ANTWORTEN=['Nächstes Mal Bruder...','Nicht heute...','Na gut, ich komme mit!'].map(t=>leinwand(200,40,k=>blase(k,100,32,t,13)));
 const SELAM=leinwand(220,40,k=>blase(k,110,32,'Herzlich willkommen Bruder!',13));
 const SZENEN=VERSUCHUNGEN.map(v=>leinwand(300,300,v.bild));
 
@@ -197,7 +207,11 @@ function bauen(){
   map[ey*MW+S+3]=0;
   // jede Sackgasse bekommt eine Versuchung, an ihr geschlossenes Ende gerückt
   szenen=sack.map((i,nr)=>{const cx=i%n,cy=i/n|0,d=[1,2,4,8].indexOf(zellen[i]);
-    return {x:2*cx+1.5-D[d][0]*.28,y:2*cy+1.5-D[d][1]*.28,v:nr,img:SZENEN[nr],b:1,h:1}});
+    return {x:2*cx+1.5-D[d][0]*.28,y:2*cy+1.5-D[d][1]*.28,v:nr,img:SZENEN[nr],b:1,h:1,mx:2*cx+1.5,my:2*cy+1.5,d}});
+  // in jeder Sackgasse steht ein Bruder, der 1 bis 3 Mal angesprochen werden muss
+  const wer=NAMEN.map((_,i)=>i).sort(()=>Math.random()-.5),wie=[1,1,1,2,2,2,3,3,3,1+(Math.random()*3|0)].sort(()=>Math.random()-.5);
+  brueder=szenen.map((s,i)=>({x:s.mx+D[s.d][0]*.15,y:s.my+D[s.d][1]*.15,k:wer[i],braucht:wie[i],art2:Math.random()*2|0,gesagt:0,zustand:'wartet',antwort:-1,antwortAb:0,antwortBis:0,sperre:0,folgtAb:0}));
+  spur=[{x:1.5,y:1.5,d:0}];mitgenommen=0;spielerText='';spielerZeit=-9;
   // Licht: Neon um die Versuchungen, warmes Gold vor der Medrese
   licht=new Float32Array(MW*MH*3);
   const leuchte=(lx,ly,r,[cr,cg,cb],st,minx=0)=>{for(let y=Math.max(0,ly-r|0);y<=Math.min(MH-1,ly+r);y++)for(let x=Math.max(minx,lx-r|0);x<=Math.min(MW-1,lx+r);x++){const a=Math.max(0,1-Math.hypot(x+.5-lx,y+.5-ly)/r)*st,j=(y*MW+x)*3;licht[j]+=cr*a;licht[j+1]+=cg*a;licht[j+2]+=cb*a}};
@@ -207,9 +221,12 @@ function bauen(){
   figuren=[];const cy=ey+.5;
   for(let i=0;i<5;i++)figuren.push({x:S+10.6,y:cy-2+i,art:'gebet',k:i,b:.8,h:.8});
   figuren.push({x:S+11.6,y:cy,art:'gebet',k:1,b:.8,h:.8});
-  for(const [mx,my,nr] of [[S+7.2,cy-1.7,0],[S+7.2,cy+1.7,1]]){
-    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;figuren.push({x:mx+Math.cos(a)*.75,y:my+Math.sin(a)*.75,art:'lesen',k:(i+nr)%5,b:.75,h:.75})}
-    figuren.push({x:mx,y:my,art:'blase',k:nr*2,b:1.2,h:.3,lift:.55})}
+  // rechter Lehrkreis: fünf Leser
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2;figuren.push({x:S+7.2+Math.cos(a)*.75,y:cy+1.7+Math.sin(a)*.75,art:'lesen',k:(i+1)%5,b:.75,h:.75})}
+  figuren.push({x:S+7.2,y:cy+1.7,art:'blase',k:2,b:1.2,h:.3,lift:.55});
+  // linker Lehrkreis: nur der Lehrer; die mitgenommenen Brüder setzen sich dazu
+  lkreis={x:S+7.2,y:cy-1.7,r:1};
+  figuren.push({x:lkreis.x+lkreis.r,y:lkreis.y,art:'lesen',k:1,b:.75,h:.75},{x:lkreis.x+lkreis.r,y:lkreis.y,art:'blase',k:0,b:1.2,h:.3,lift:.62});
   figuren.push({x:S+5,y:cy-1.3,art:'winker',b:.8,h:.8},{x:S+5,y:cy-1.3,art:'selam',b:1.54,h:.28,lift:.78});
   px=1.5;py=1.5;pa=map[MW+2]===0?0:Math.PI/2;duaZahl=0;karteAb=-99;kartenKlang=false;raumSeit=-1;balken();
   document.getElementById('banner').classList.remove('an');
@@ -269,9 +286,13 @@ function zeichnen(){
     else if(f.art==='selam')add(f,SELAM)
     else if((takt+f.k)%3!==2)add(f,BLASEN[(takt+f.k)%BLASEN.length]);
   }
+  for(const b of brueder){const sitzt=b.zustand==='sitzt';
+    add({x:b.x,y:b.y,b:.8,h:.8},(sitzt?BRUDER_SITZT:BRUDER_STEHT)[b.k]);
+    add({x:b.x,y:b.y,b:.5,h:.1,lift:sitzt?.56:.7,art:'schild'},NAMENSSCHILD[b.k]);
+    if(zeit>=b.antwortAb&&zeit<b.antwortBis)add({x:b.x,y:b.y,b:1.4,h:.28,lift:.84,art:'selam'},ANTWORTEN[b.antwort])}
   liste.sort((a,b)=>b.tY-a.tY);
   for(const {o,img,tX,tY} of liste){
-    const mitte=B/2*(1+tX/tY),m=o.art==='selam'?Math.min(1,B*.5/(o.b*H/tY)):1,bw=o.b*H/tY*m,bh=o.h*H/tY*m,bot=(H+H/tY)/2-(o.lift||0)*H/tY,top=bot-bh;
+    const mitte=B/2*(1+tX/tY),m=o.art==='selam'?Math.min(1,B*.5/(o.b*H/tY)):o.art==='schild'?Math.min(1,B*.16/(o.b*H/tY)):1,bw=o.b*H/tY*m,bh=o.h*H/tY*m,bot0=(H+H/tY)/2-(o.lift||0)*H/tY,bot=o.art==='selam'?Math.max(bot0,bh+52):bot0,top=bot-bh; // Sprechblasen nie oben abschneiden
     for(let s=Math.max(0,mitte-bw/2|0);s<Math.min(B,mitte+bw/2);s++){
       if(tY>=zbuf[s])continue;const sx=Math.min(img.width-1,(s-mitte+bw/2)/bw*img.width|0);
       if(tY>fdist[s]){ // hinter der Fassade: nur durch das Tor sichtbar
@@ -283,6 +304,10 @@ function zeichnen(){
   let nah=null,nd=1.9;for(const s of szenen){const d=Math.hypot(s.x-px,s.y-py);if(d<nd&&sicht(px,py,s.x,s.y)){nd=d;nah=s}}
   if(nah){const t=VERSUCHUNGEN[nah.v].name+': falscher Weg. Dreh um!';g.font='600 16px Inter,system-ui,sans-serif';const w=g.measureText(t).width+28;
     g.fillStyle='rgba(10,10,14,.8)';g.beginPath();g.roundRect(B/2-w/2,14,w,34,10);g.fill();g.fillStyle='#faf9f5';g.textAlign='center';g.textBaseline='middle';g.fillText(t,B/2,31)}
+  // was der Spieler gerade sagt
+  const st=zeit-spielerZeit;
+  if(st<2.2){g.globalAlpha=Math.min(1,st/.2,(2.2-st)/.3);g.font='600 17px Inter,system-ui,sans-serif';const w=g.measureText(spielerText).width+32,y=H-112; // eigener Satz unten wie ein Untertitel
+    g.fillStyle='rgba(250,249,245,.94)';g.beginPath();g.roundRect(B/2-w/2,y,w,40,12);g.fill();g.fillStyle='#141413';g.textAlign='center';g.textBaseline='middle';g.fillText(spielerText,B/2,y+21);g.globalAlpha=1}
   // nach jeder zehnten Dua: Karte für 3 Sekunden mit 60 % Deckkraft
   if(zeit>=karteAb&&zeit<karteAb+3){g.globalAlpha=.6*Math.min(1,(zeit-karteAb)/.25,(karteAb+3-zeit)/.25);kartenbild();g.globalAlpha=1}
   // erhobene Hände beim Dua
@@ -310,6 +335,25 @@ function hand(cx,by,seite){
 const DUAS=['Oh Allah, hilf mir!','Allah, rette mich!','Zeig mir den Ausweg!','Ya Rabbi, leite mich auf den geraden Weg!','Bewahre mich vor den Versuchungen!','Lass mich nicht vom Weg abkommen!','Führe mich zu guten Freunden!'];
 function dua(){if(!laeuft||zeit-duaZeit<.6)return;let n;do n=Math.random()*DUAS.length|0;while(n===duaNr);duaNr=n;duaText=DUAS[n];duaZeit=zeit;duaKlang();
   if(duaZahl<10){duaZahl++;balken();if(duaZahl===10)karteAb=zeit+3.2}} // die Karte erscheint, sobald die Hände wieder unten sind
+function kandidat(){let best=null,bd=1.4;for(const b of brueder)if(b.zustand==='wartet'&&b.gesagt<b.braucht){const d=Math.hypot(b.x-px,b.y-py);if(d<bd&&sicht(px,py,b.x,b.y)){bd=d;best=b}}return best}
+function ansprechen(){const b=kandidat();if(!laeuft||!b||zeit<b.sperre)return;
+  b.gesagt++;spielerText=SAETZE[b.gesagt-1];spielerZeit=zeit;
+  const ja=b.gesagt>=b.braucht;b.antwort=ja?2:(b.gesagt-1+b.art2)%2;b.antwortAb=zeit+1;b.antwortBis=zeit+3.4;b.sperre=zeit+2;
+  if(ja){b.folgtAb=zeit+2.4;b.zustand='ueberzeugt'}}
+function spurBei(d){let lo=0,hi=spur.length-1;if(d<=0)return spur[0];if(d>=spur[hi].d)return spur[hi];
+  while(hi-lo>1){const m=lo+hi>>1;if(spur[m].d<d)lo=m;else hi=m}const a=spur[lo],c=spur[hi],t=(d-a.d)/(c.d-a.d||1);return {x:a.x+(c.x-a.x)*t,y:a.y+(c.y-a.y)*t}}
+function bruederTick(dt){
+  const letzte=spur[spur.length-1];if(Math.hypot(px-letzte.x,py-letzte.y)>.05)spur.push({x:px,y:py,d:letzte.d+Math.hypot(px-letzte.x,py-letzte.y)});
+  const ende=spur[spur.length-1].d;let rang=0;
+  for(const b of brueder){
+    if(b.zustand==='ueberzeugt'&&zeit>=b.folgtAb){b.zustand='folgt';b.rang=mitgenommen++;b.d=ende;b.von={x:b.x,y:b.y};b.ein=0;ueberzeugtKlang()}
+    if(b.zustand==='folgt'){const ziel=ende-.75*(b.rang+1);if(ziel>b.d){b.d=Math.min(ziel,b.d+3.2*dt);b.ein=Math.min(1,b.ein+dt/.7)} // bleibt stehen, bis der Spieler losgeht
+      const p=spurBei(b.d);const e=b.ein*b.ein*(3-2*b.ein);b.x=b.von.x+(p.x-b.von.x)*e;b.y=b.von.y+(p.y-b.von.y)*e;
+      if(b.x>S+3.7||(b.x>S-.5&&px>S+3.05)){ // in der Medrese oder im Hof, während der Spieler schon drinnen ist: zum Platz im Lehrkreis
+        b.zustand='geht';const a=(b.rang+1)/11*Math.PI*2;b.wege=[...(b.x<S+3.7?[{x:S+2.5,y:ey+.5},{x:S+4,y:ey+.5}]:[]),{x:lkreis.x+Math.cos(a)*lkreis.r,y:lkreis.y+Math.sin(a)*lkreis.r}]}}
+    else if(b.zustand==='geht'){const w=b.wege[0],dx=w.x-b.x,dy=w.y-b.y,l=Math.hypot(dx,dy),v=2*dt;if(l<=v){b.x=w.x;b.y=w.y;b.wege.shift();if(!b.wege.length)b.zustand='sitzt'}else{b.x+=dx/l*v;b.y+=dy/l*v}}}
+  const k=kandidat(),sb=document.getElementById('sprechen');if(sb.hidden===!!k)sb.hidden=!k;
+}
 function balken(){const b=document.getElementById('balken');b.firstChild.style.width=duaZahl*10+'%';b.setAttribute('aria-valuenow',duaZahl)}
 function kartenbild(){
   const z=Math.floor(Math.min((H-40)/MH,(B-40)/MW)),ox=(B-MW*z)/2|0,oy=(H-MH*z)/2|0;
@@ -378,6 +422,7 @@ function schrittKlang(drin){const t=ac.currentTime+.01,b=ac.createBufferSource()
   const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(v*.6,t+.02);og.gain.setTargetAtTime(0,t+.03,.05);o.connect(og);og.connect(master);o.start(t);o.stop(t+.4)}
 function duaKlang(){if(!ac)return;const t=ac.currentTime;for(const [f,v] of [[293.66,.07],[440,.045],[587.33,.025]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.5);g.gain.setTargetAtTime(0,t+1.8,.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+5)}}
 function glitzerKlang(){if(!ac)return;const t=ac.currentTime;[1175,1397,1568,1760,2093,2349,2794].forEach((f,i)=>ton(f,t+i*.07,.05,.005,.12))}
+function ueberzeugtKlang(){if(!ac)return;const t=ac.currentTime;ton(440,t,.06,.02,.4);ton(587.33,t+.16,.06,.02,.6)}
 function zielKlang(){if(!ac)return;const t=ac.currentTime;[293.66,369.99,440,587.33].forEach((f,i)=>{ton(f,t+i*.22,.07,.03,1.2,'triangle',5);ton(f*2,t+i*.22,.02,.03,.8)})}
 function lache(t){for(let i=0;i<5;i++){const o=ac.createOscillator(),fi=ac.createBiquadFilter(),g=ac.createGain(),s=t+i*.15;o.type='sawtooth';o.frequency.setValueAtTime(300-i*14,s);fi.type='bandpass';fi.frequency.value=900;fi.Q.value=3;
   g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.3,s+.02);g.gain.setTargetAtTime(0,s+.05,.03);o.connect(fi);fi.connect(g);g.connect(mengeG);o.start(s);o.stop(s+.3)}}
@@ -406,7 +451,8 @@ function klangTick(weg){
 // ---------- Laufen ----------
 function blockiert(x,y){const R=.22;if(!frei(x+R,y)||!frei(x-R,y)||!frei(x,y+R)||!frei(x,y-R))return true;
   for(const s of szenen)if(Math.hypot(s.x-x,s.y-y)<.45)return true;
-  for(const f of figuren)if((f.art==='gebet'||f.art==='lesen'||f.art==='winker')&&Math.hypot(f.x-x,f.y-y)<.32)return true;return false}
+  for(const f of figuren)if((f.art==='gebet'||f.art==='lesen'||f.art==='winker')&&Math.hypot(f.x-x,f.y-y)<.32)return true;
+  for(const b of brueder)if((b.zustand==='wartet'||b.zustand==='ueberzeugt'||b.zustand==='sitzt')&&Math.hypot(b.x-x,b.y-y)<.32)return true;return false}
 function schritt(t){
   if(!laeuft)return;
   const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;zeit+=dt;
@@ -417,7 +463,10 @@ function schritt(t){
   if(duaZahl===10&&zeit>=karteAb&&!kartenKlang){kartenKlang=true;glitzerKlang()}
   if(duaZahl===10&&zeit>=karteAb+3){duaZahl=0;kartenKlang=false;balken()} // nach der Karte leert sich der Balken
   const bn=document.getElementById('banner');if(raumSeit<0&&px>S+3.05)raumSeit=zeit; // Zeitpunkt, an dem man die Medrese betritt
-  if(raumSeit>=0&&zeit-raumSeit>=10&&!bn.classList.contains('an')){bn.classList.add('an');zielKlang()}
+  if(raumSeit>=0&&zeit-raumSeit>=10&&!bn.classList.contains('an')){
+    document.getElementById('zieltext').innerHTML='<b>Willkommen in der Medrese!</b> Du bist den Versuchungen entkommen. '+(mitgenommen?'Gratulation! Du hast '+(mitgenommen===1?'1 Bruder':mitgenommen+' Brüder')+' mitgenommen!':'Nächstes Mal nimm deine Brüder mit!');
+    bn.classList.add('an');zielKlang()}
+  bruederTick(dt);
   klangTick(Math.hypot(px-ax,py-ay));
   zeichnen();requestAnimationFrame(schritt);
 }
@@ -426,7 +475,8 @@ function starten(){document.getElementById('schild').classList.remove('an');klan
 // ---------- Eingaben ----------
 const TASTEN={ArrowUp:'vor',w:'vor',W:'vor',ArrowDown:'zurueck',s:'zurueck',S:'zurueck',ArrowLeft:'links',a:'links',A:'links',ArrowRight:'rechts',d:'rechts',D:'rechts'};
 addEventListener('keydown',e=>{const k=TASTEN[e.key];if(k&&laeuft){e.preventDefault();taste[k]=1}
-  if((e.key===' '||e.key==='e'||e.key==='E')&&laeuft&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();dua()}});
+  if(e.key===' '&&laeuft&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();dua()}
+  if((e.key==='e'||e.key==='E')&&laeuft&&!e.repeat){e.preventDefault();ansprechen()}});
 addEventListener('keyup',e=>{const k=TASTEN[e.key];if(k)taste[k]=0});
 addEventListener('blur',()=>{for(const k in taste)taste[k]=0});
 document.querySelectorAll('.pad button[data-k]').forEach(b=>{
@@ -441,6 +491,7 @@ document.getElementById('los').onclick=starten;
 document.getElementById('weiter').onclick=()=>{level++;bauen();starten()};
 document.getElementById('neu').onclick=()=>{bauen();zeichnen();starten()};
 document.getElementById('dua').addEventListener('click',e=>{e.preventDefault();dua()});
+document.getElementById('sprechen').addEventListener('click',e=>{e.preventDefault();ansprechen()});
 c.tabIndex=0;
 bauen();zeichnen();
 
