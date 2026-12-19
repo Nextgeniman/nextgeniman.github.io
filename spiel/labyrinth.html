@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Der Weg zur Medrese</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format("woff2")}
+:root{--canvas:#faf9f5;--oat:#f5f4ed;--oat-strong:#e8e6dc;--ink:#141413;--muted:#5e5d59;--hair:#dedcd1}
+*{box-sizing:border-box}
+body.eingebettet{display:block;min-height:0;padding:0;background:transparent}
+body.eingebettet .spiel{width:100%;padding:0;background:none;border-radius:0}
+body.eingebettet .kopf{display:none}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px}
+.spiel{width:min(960px,100%);background:var(--oat);border-radius:16px;padding:20px;display:grid;gap:14px}
+.kopf{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h2{margin:0;font-size:20px;font-weight:600}
+.feld{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.feld{container-type:inline-size}
+.schild{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6cqw,12px);text-align:center;background:rgba(10,10,14,.82);color:#faf9f5;padding:5% 18%}
+.schild.an{display:flex}
+.schild b{font-size:clamp(13px,2.6cqw,21px);line-height:1.2}
+.schild p{margin:0;color:#c9c6bd;font-family:Georgia,serif;font-size:clamp(11px,1.8cqw,15px);line-height:1.45;max-width:30em}
+.schild .btn{min-height:0;padding:clamp(5px,1cqw,8px) clamp(14px,2.6cqw,20px);font-size:clamp(12px,1.8cqw,15px)}
+.banner{position:absolute;z-index:2;left:50%;top:clamp(6px,1.4cqw,10px);transform:translateX(-50%);display:none;align-items:center;gap:clamp(6px,1.4cqw,10px);padding:clamp(4px,.9cqw,7px) clamp(5px,1cqw,8px) clamp(4px,.9cqw,7px) clamp(9px,1.8cqw,13px);border-radius:10px;background:rgba(250,249,245,.94);box-shadow:0 8px 30px rgba(0,0,0,.35);width:max-content;max-width:calc(100% - 24px)}
+.banner.an{display:flex}
+.banner span{font-size:clamp(11px,1.5cqw,13px);line-height:1.35}
+.banner .btn{min-height:0;padding:clamp(4px,.8cqw,6px) clamp(9px,1.6cqw,13px);font-size:clamp(11px,1.5cqw,13px);border-radius:8px;white-space:nowrap}
+.btn{min-height:40px;padding:8px 20px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--canvas);font:inherit;cursor:pointer}
+.schild .btn{background:#faf9f5;color:var(--ink);border-color:#faf9f5}
+.btn.leise{background:var(--oat-strong);border-color:var(--hair);color:var(--ink)}
+.pad{position:absolute;bottom:clamp(10px,2.5vw,20px);display:flex;gap:10px;z-index:1}
+.pad.links{left:clamp(10px,2.5vw,20px)}.pad.rechts{right:clamp(10px,2.5vw,20px)}.pad.rechts{flex-direction:column;align-items:center}
+.pad button.dua{width:auto;height:clamp(30px,5vw,40px);padding:0 clamp(10px,2vw,16px);font-size:clamp(12px,1.8vw,16px);font-weight:600;border-color:rgba(232,182,74,.75);background:rgba(232,182,74,.18)}
+.pad button{width:clamp(48px,8vw,64px);height:clamp(48px,8vw,64px);border:1px solid rgba(250,249,245,.45);background:rgba(250,249,245,.12);border-radius:999px;font-size:clamp(18px,3vw,24px);color:#faf9f5;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.balken{--rand:clamp(10px,2.5vw,20px);--knopf:clamp(48px,8vw,64px);position:absolute;z-index:1;height:6px;border-radius:3px;
+  left:calc(var(--rand) + 2*var(--knopf) + 10px + 14px);right:calc(var(--rand) + var(--knopf) + 14px);bottom:calc(var(--rand) + var(--knopf)/2 - 3px);
+  background:rgba(250,249,245,.14);border:1px solid rgba(232,182,74,.45);overflow:hidden}
+.balken i{display:block;height:100%;width:0;background:#f2c230;box-shadow:0 0 8px rgba(242,194,48,.7);transition:width .35s ease}
+.pad button.aktiv{background:rgba(250,249,245,.3)}
+.knoepfe{display:flex;gap:8px;flex-wrap:wrap}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.feld :focus-visible{outline-color:#faf9f5}
+</style>
+</head>
+<body>
+<div class="spiel">
+  <div class="kopf"><h2>Der Weg zur Medrese</h2></div>
+  <div class="feld">
+    <canvas id="c" width="640" height="360" aria-label="Dunkles Labyrinth aus der Ich-Perspektive. In den Sackgassen warten Versuchungen, der Ausgang ist die Medrese. Steuerung mit den Pfeiltasten oder W A S D, Dua mit der Leertaste."></canvas>
+    <div class="pad links" aria-label="Drehen">
+      <button data-k="links" aria-label="Nach links drehen">←</button>
+      <button data-k="rechts" aria-label="Nach rechts drehen">→</button>
+    </div>
+    <div class="balken" id="balken" role="progressbar" aria-label="Dua bis zur Karte" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><i></i></div>
+    <div class="pad rechts">
+      <button class="dua" id="dua" aria-label="Dua machen">Dua</button>
+      <button data-k="vor" aria-label="Geradeaus laufen">↑</button>
+    </div>
+    <div class="banner" id="banner" role="status"><span><b>Willkommen in der Medrese!</b> Du bist den Versuchungen entkommen.</span><button class="btn" id="weiter">Nächstes Labyrinth</button></div>
+    <div class="schild an" id="schild">
+      <b>Finde den Weg zur Medrese</b>
+      <p>Die Nacht ist dunkel, und in jeder Sackgasse lockt eine Versuchung. Lauf weiter, bis du das Licht der Medrese siehst.</p>
+      <button class="btn" id="los">Loslaufen</button>
+    </div>
+  </div>
+  <div class="knoepfe">
+    <button class="btn leise" id="neu">Neues Labyrinth</button>
+  </div>
+</div>
+
+<script>
+(()=>{
+const c=document.getElementById('c'),g=c.getContext('2d'),B=c.width,H=c.height;
+const zbuf=new Float32Array(B),fdist=new Float32Array(B),taste={vor:0,zurueck:0,links:0,rechts:0};
+let level=1,map,MW,MH,S,ey,px,py,pa,licht,szenen,figuren,laeuft=false,duaZeit=-9,duaText='',duaNr=-1,duaZahl=0,karteAb=-99,last=0,zeit=0;
+
+// ---------- Hilfen zum Zeichnen ----------
+function leinwand(w,h,f){const o=document.createElement('canvas');o.width=w;o.height=h;const k=o.getContext('2d');f(k,w,h);return o}
+const kreis=(k,x,y,r,c)=>{k.fillStyle=c;k.beginPath();k.arc(x,y,r,0,7);k.fill()};
+const form=(k,c,p)=>{k.fillStyle=c;k.beginPath();k.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)k.lineTo(p[i],p[i+1]);k.fill()};
+function blase(k,x,y,text,size=13){k.font=`600 ${size}px Inter,system-ui,sans-serif`;const w=k.measureText(text).width+16,h=size+12;k.fillStyle='#faf9f5';k.beginPath();k.roundRect(x-w/2,y-h,w,h,8);k.fill();form(k,'#faf9f5',[x-5,y-1,x+5,y-1,x,y+7]);k.fillStyle='#141413';k.textAlign='center';k.textBaseline='middle';k.fillText(text,x,y-h/2+1)}
+
+// Ein Mensch von der Seite. Füße bei (x,y), s = Maßstab (stehend etwa 82·s hoch)
+function mensch(k,x,y,s,pose,o){
+  const haut=o.haut||'#c99a6e',kl=o.kl||'#f4f1e8',hose=o.hose||kl;
+  k.save();k.translate(x,y);k.scale(s,s);
+  let kx=0,ky=-71;
+  if(pose==='stehen'||pose==='winken'){
+    form(k,hose,[-9,0,-7,-34,7,-34,9,0]);
+    form(k,kl,[-12,o.lang?0:-30,-11,-62,11,-62,12,o.lang?0:-30]);
+    if(pose==='winken')form(k,kl,[8,-60,22,-84,27,-81,13,-56]);
+    kreis(k,0,-71,9.5,haut);
+  }else if(pose==='ruku'){
+    form(k,kl,[-8,0,-8,-40,8,-40,8,0]);form(k,kl,[-9,-48,26,-48,26,-34,-9,-34]);
+    kreis(k,33,-41,8.5,haut);kx=33;ky=-41;
+  }else if(pose==='secde'){
+    form(k,kl,[-22,0,-24,-24,-6,-26,22,-6,22,0]);kreis(k,26,-8,8,haut);kx=26;ky=-8;
+  }else{ // Schneidersitz, mit oder ohne Buch
+    k.fillStyle=hose;k.beginPath();k.ellipse(0,-6,22,7,0,0,7);k.fill();
+    form(k,kl,[-13,-8,-10,-46,10,-46,13,-8]);kreis(k,0,-55,9.5,haut);ky=-55;
+    if(pose==='lesen'){form(k,'#b3261e',[-12,-32,12,-32,10,-22,-10,-22]);form(k,'#f3e9d2',[-10,-31,10,-31,9,-29,-9,-29])}
+  }
+  if(o.bart&&(pose==='stehen'||pose==='sitzen'||pose==='lesen'||pose==='winken')){k.fillStyle='#2a2018';k.beginPath();k.arc(kx,ky+4,8,0,Math.PI);k.fill()}
+  if(o.kappe){k.fillStyle=o.kappe;k.beginPath();k.arc(kx,ky-2,9.6,Math.PI,0);k.fill()}
+  k.restore();
+}
+
+// ---------- Die zehn Versuchungen, jeweils mit Menschen, die sie ausleben ----------
+const L=[{kl:'#1f1f24',hose:'#2d3d66',haut:'#e0b58f'},{kl:'#8c1d24',hose:'#2a2a2e',haut:'#c99a6e'},{kl:'#5b5e66',hose:'#233558',haut:'#a8774f'},{kl:'#2f4f3a',hose:'#1d1d22',haut:'#8a5a3a'}];
+const VERSUCHUNGEN=[
+ {name:'Alkohol',farbe:[255,60,140],bild:k=>{k.fillStyle='#ff3c8c';k.font='800 34px Inter,sans-serif';k.textAlign='center';k.fillText('BAR',150,60);
+   k.fillStyle='#3a2216';k.fillRect(20,190,260,102);for(let i=0;i<6;i++)form(k,i%2?'#2e7d32':'#7a4a12',[40+i*40,190,40+i*40,160,46+i*40,150,52+i*40,160,52+i*40,190]);
+   mensch(k,80,292,2.1,'stehen',L[0]);mensch(k,215,292,2.1,'stehen',L[1]);form(k,'#2e7d32',[232,150,240,110,246,112,240,152]);form(k,'#f6d36b',[92,160,104,160,102,140,94,140])}},
+ {name:'Drogen',farbe:[150,60,255],bild:k=>{for(let i=0;i<7;i++){k.fillStyle=`rgba(170,120,255,${.15+i*.03})`;k.beginPath();k.arc(60+i*30,90+Math.sin(i)*20,30+i*3,0,7);k.fill()}
+   mensch(k,90,292,2,'sitzen',L[2]);mensch(k,200,292,2,'sitzen',L[3]);
+   for(let i=0;i<9;i++)kreis(k,120+i*9,288-(i%3)*3,3,'#faf9f5');form(k,'#faf9f5',[212,190,244,182,245,186,213,194]);kreis(k,245,184,3,'#ff7a1a')}},
+ {name:'Glücksspiel',farbe:[255,200,40],bild:k=>{k.fillStyle='#b8860b';k.beginPath();k.roundRect(150,40,120,252,14);k.fill();k.fillStyle='#111';k.fillRect(165,80,90,50);
+   k.fillStyle='#ffd23c';k.font='800 34px Inter,sans-serif';k.textAlign='center';k.fillText('777',210,117);k.fillStyle='#ff3c3c';k.font='800 16px Inter,sans-serif';k.fillText('JACKPOT',210,66);
+   k.fillStyle='#777';k.fillRect(272,90,6,60);kreis(k,275,86,9,'#e53935');mensch(k,95,292,2.1,'stehen',L[1]);mensch(k,40,292,2,'stehen',L[3]);k.fillStyle='#3a8f4b';k.fillRect(30,170,28,14)}},
+ {name:'Sportwetten',farbe:[40,220,120],bild:k=>{k.fillStyle='#0d1b12';k.fillRect(30,30,240,100);k.strokeStyle='#28dc78';k.lineWidth=3;k.strokeRect(30,30,240,100);
+   k.fillStyle='#28dc78';k.font='800 22px Inter,sans-serif';k.textAlign='center';k.fillText('WETTE JETZT!',150,64);k.font='600 18px Inter,sans-serif';k.fillStyle='#faf9f5';k.fillText('Heim 2.10   Gast 3.40',150,100);
+   mensch(k,90,292,2.1,'winken',L[0]);mensch(k,200,292,2.1,'stehen',L[2]);k.fillStyle='#3a8f4b';k.fillRect(170,175,26,14);k.fillRect(178,195,26,14)}},
+ {name:'Zocksucht',farbe:[255,110,60],bild:k=>{const gr=k.createLinearGradient(0,30,0,150);gr.addColorStop(0,'#ff3fa4');gr.addColorStop(.6,'#ff8a3c');gr.addColorStop(1,'#ffd35c');k.fillStyle=gr;k.fillRect(25,30,250,120);
+   k.fillStyle='#1a0d2a';for(const [x,h] of [[60,70],[230,85],[250,60]]){k.fillRect(x,150-h,5,h);for(let a=0;a<5;a++){k.beginPath();k.ellipse(x+2,150-h,22,6,a*.7,0,7);k.fill()}}
+   k.fillStyle='#faf9f5';k.font='900 30px Impact,"Arial Black",sans-serif';k.textAlign='center';k.fillText('GANG CITY',150,92);k.font='900 40px Impact,"Arial Black",sans-serif';k.fillStyle='#ffe066';k.fillText('VI',150,134);
+   k.strokeStyle='#333';k.lineWidth=6;k.strokeRect(25,30,250,120);k.fillStyle='#5a2d3c';k.fillRect(30,230,240,62);k.fillRect(30,205,240,30);
+   for(const [x,i] of [[90,0],[170,2],[240,3]]){mensch(k,x,272,1.9,'sitzen',L[i]);form(k,'#222',[x-10,216,x+10,216,x+8,226,x-8,226])}}},
+ {name:'Handysucht',farbe:[60,140,255],bild:k=>{for(const [x,i] of [[60,0],[150,2],[240,1]]){mensch(k,x,292,2.1,'stehen',L[i]);k.fillStyle='#7fb2ff';k.fillRect(x+6,150,12,20);k.fillStyle='rgba(90,150,255,.25)';k.beginPath();k.arc(x+5,130,30,0,7);k.fill()}
+   blase(k,80,60,'99+ Nachrichten',14);blase(k,215,34,'Nur noch 1 Video…',13)}},
+ {name:'Shisha-Bar',farbe:[40,200,200],bild:k=>{for(let i=0;i<6;i++){k.fillStyle=`rgba(200,230,230,${.12+i*.03})`;k.beginPath();k.arc(80+i*28,80-Math.cos(i)*15,28+i*4,0,7);k.fill()}
+   form(k,'#28c8c8',[140,292,160,292,165,240,150,225,135,240]);k.fillStyle='#ccc';k.fillRect(147,160,6,70);k.fillStyle='#555';k.fillRect(138,150,24,12);
+   mensch(k,70,292,2,'sitzen',L[1]);mensch(k,235,292,2,'sitzen',L[3]);k.strokeStyle='#222';k.lineWidth=3;k.beginPath();k.moveTo(150,250);k.quadraticCurveTo(110,280,80,190);k.stroke()}},
+ {name:'Party',farbe:[255,40,220],bild:k=>{for(const [c,a] of [['rgba(255,40,220,.35)',-.6],['rgba(60,200,255,.3)',0],['rgba(255,230,60,.3)',.6]]){k.fillStyle=c;k.beginPath();k.moveTo(150,30);k.lineTo(150+Math.sin(a)*260-40,292);k.lineTo(150+Math.sin(a)*260+40,292);k.fill()}
+   kreis(k,150,30,18,'#cfd3da');mensch(k,70,292,2,'winken',L[0]);mensch(k,150,292,2.1,'winken',L[1]);mensch(k,230,292,2,'winken',L[2]);k.fillStyle='#111';k.fillRect(5,200,30,92);k.fillRect(265,200,30,92)}},
+ {name:'Lästern',farbe:[255,70,70],bild:k=>{mensch(k,70,292,2.1,'stehen',L[2]);mensch(k,150,292,2.1,'stehen',L[0]);mensch(k,230,292,2.1,'stehen',L[1]);
+   blase(k,90,70,'Hast du gehört…?',14);blase(k,210,40,'Psst… über den da!',14)}},
+ {name:'Faulheit',farbe:[200,120,60],bild:k=>{k.fillStyle='#4a3a5a';k.fillRect(20,220,260,72);k.fillRect(20,180,40,112);k.fillRect(240,180,40,112);
+   k.fillStyle='#e9e4d8';k.beginPath();k.ellipse(70,214,24,12,0,0,7);k.fill();kreis(k,82,200,17,'#8a5a3a');
+   form(k,'#2f4f3a',[95,222,200,212,205,226,95,234]);form(k,'#c45a3c',[120,206,250,206,252,232,118,232]);
+   k.fillStyle='#faf9f5';k.font='800 22px Inter,sans-serif';k.textAlign='left';k.fillText('Zzz',200,170);
+   kreis(k,70,90,28,'#e9e4d8');k.fillStyle='#141413';k.font='700 15px Inter,sans-serif';k.textAlign='center';k.fillText('13:00',70,95);blase(k,210,80,'Gebet verpasst',13)}}
+];
+
+// ---------- Die Jugendlichen in der Medrese ----------
+const KLEID=[{kl:'#f4f1e8',kappe:'#ffffff',haut:'#c99a6e',lang:1},{kl:'#e8dcc0',kappe:'#f4f1e8',haut:'#e0b58f',lang:1,bart:1},{kl:'#d9dcdf',kappe:'#ffffff',haut:'#a8774f',lang:1},{kl:'#6b7a4b',kappe:'#f4f1e8',haut:'#8a5a3a',lang:1,bart:1},{kl:'#7a5a3a',kappe:'#ffffff',haut:'#c99a6e',lang:1}];
+const figur=(pose,o)=>leinwand(100,100,k=>mensch(k,50,96,1.05,pose,o));
+const GEBET=['stehen','ruku','stehen','secde','sitzen'].map(p=>KLEID.map(o=>figur(p,o)));
+const LESER=KLEID.map(o=>figur('lesen',o)),WINKER=figur('winken',KLEID[0]);
+const BLASEN=['Warum ist das so?','Schau mal hier!','Subhanallah!','Ach, so ist das!','Lies nochmal vor!'].map(t=>leinwand(160,40,k=>blase(k,80,32,t,13)));
+const SELAM=leinwand(220,40,k=>blase(k,110,32,'Herzlich willkommen Bruder!',13));
+const SZENEN=VERSUCHUNGEN.map(v=>leinwand(300,300,v.bild));
+
+// ---------- Fassade der Medrese: leuchtend, das Tor in der Mitte ist durchsichtig ----------
+const NGI=new Path2D('M0 0H158A85 85 0 0 1 243 85V222H191V75A31 31 0 0 0 160 44H52V222H0ZM359 0H515V43H356A31 31 0 0 0 325 74V146A31 31 0 0 0 356 177H466V95H515V222H359A85 85 0 0 1 274 137V85A85 85 0 0 1 359 0ZM551 0H600V222H551Z');
+const FB=5,FH=3; // Breite und Höhe in Kacheln
+const FASSADE=leinwand(500,300,(k,w,h)=>{
+  const stein='#f3e3b8',kobalt='#2340A8',gold='#e8b64a',kachel=w/FB;
+  for(const mx of [30,w-30]){k.fillStyle=stein;k.fillRect(mx-14,60,28,h-60);form(k,kobalt,[mx-17,64,mx,6,mx+17,64]);k.fillStyle=gold;k.fillRect(mx-18,120,36,6);k.fillRect(mx-18,190,36,6);k.fillStyle='#ffe9a8';k.fillRect(mx-4,140,8,30)}
+  const dg=k.createRadialGradient(w/2-25,90,8,w/2,130,95);dg.addColorStop(0,'#5d7de0');dg.addColorStop(.5,kobalt);dg.addColorStop(1,'#16297a');
+  k.fillStyle=dg;k.beginPath();k.ellipse(w/2,140,92,82,0,Math.PI,0);k.fill();k.fillStyle=gold;k.fillRect(w/2-3,36,6,24);kreis(k,w/2,34,7,gold);
+  k.fillStyle=stein;k.fillRect(56,136,w-112,h-136);k.fillStyle=gold;k.fillRect(56,136,w-112,5);
+  k.fillStyle=kobalt;k.fillRect(110,150,w-220,46);const lf=34/222;k.save();k.translate(w/2-300*lf,156);k.scale(lf,lf);k.fillStyle='#fff';k.fill(NGI);k.restore();
+  const bogen=(cx,top,bw,bot)=>{k.beginPath();k.moveTo(cx-bw/2,bot);k.lineTo(cx-bw/2,top+bw*.5);k.quadraticCurveTo(cx-bw/2,top,cx,top-8);k.quadraticCurveTo(cx+bw/2,top,cx+bw/2,top+bw*.5);k.lineTo(cx+bw/2,bot);k.closePath()};
+  const tt=h-.92*h/FH;
+  k.fillStyle=gold;bogen(w/2,tt-8,kachel+16,h);k.fill();
+  k.globalCompositeOperation='destination-out';bogen(w/2,tt,kachel,h);k.fill();k.globalCompositeOperation='source-over';
+  k.fillStyle='#ffe9a8';for(const dx of [-1.3,1.3]){bogen(w/2+dx*kachel,tt+10,40,tt+70);k.fill()}
+});
+
+// ---------- Labyrinth mit genau zehn Sackgassen ----------
+const D=[[0,-1],[1,0],[0,1],[-1,0]];
+function bauen(){
+  let n=Math.min(10+level,16),zellen,sack;
+  for(let versuch=0;versuch<80;versuch++){
+    zellen=new Uint8Array(n*n);const vis=new Uint8Array(n*n),st=[0];vis[0]=1;
+    while(st.length){const i=st[st.length-1],cx=i%n,cy=i/n|0,o=[];
+      for(let d=0;d<4;d++){const nx=cx+D[d][0],ny=cy+D[d][1];if(nx>=0&&ny>=0&&nx<n&&ny<n&&!vis[ny*n+nx])o.push(d)}
+      if(!o.length){st.pop();continue}
+      const d=o[Math.random()*o.length|0],j=(cy+D[d][1])*n+cx+D[d][0];zellen[i]|=1<<d;zellen[j]|=1<<((d+2)%4);vis[j]=1;st.push(j)}
+    const finde=()=>{const r=[];for(let i=1;i<n*n-1;i++){const z=zellen[i];if(z===1||z===2||z===4||z===8)r.push(i)}return r};
+    sack=finde();if(sack.length<10){if(versuch%10===9)n++;continue}
+    // überzählige Sackgassen öffnen: so entstehen Schleifen, und das Labyrinth wird verwinkelter
+    while(sack.length>10){const i=sack[Math.random()*sack.length|0],cx=i%n,cy=i/n|0,o=[];
+      for(let d=0;d<4;d++){const nx=cx+D[d][0],ny=cy+D[d][1];if(nx>=0&&ny>=0&&nx<n&&ny<n&&!(zellen[i]&1<<d))o.push(d)}
+      const d=o[Math.random()*o.length|0],j=(cy+D[d][1])*n+cx+D[d][0];zellen[i]|=1<<d;zellen[j]|=1<<((d+2)%4);sack=finde()}
+    break;
+  }
+  // Kachelkarte: Labyrinth, Hof und der große Raum der Medrese (2 = Mauer der Medrese)
+  S=2*n+1;ey=S-2;MW=S+14;MH=S+4;map=new Uint8Array(MW*MH).fill(1);
+  for(let i=0;i<n*n;i++){const cx=i%n,cy=i/n|0;map[(2*cy+1)*MW+2*cx+1]=0;if(zellen[i]&2)map[(2*cy+1)*MW+2*cx+2]=0;if(zellen[i]&4)map[(2*cy+2)*MW+2*cx+1]=0}
+  map[ey*MW+S-1]=0;
+  for(let y=ey-2;y<=ey+2;y++)for(let x=S;x<S+3;x++)map[y*MW+x]=0;
+  for(let y=ey-5;y<=ey+5;y++)for(let x=S+3;x<=S+13;x++)map[y*MW+x]=(x===S+3||x===S+13||y===ey-5||y===ey+5)?2:0;
+  map[ey*MW+S+3]=0;
+  // jede Sackgasse bekommt eine Versuchung, an ihr geschlossenes Ende gerückt
+  szenen=sack.map((i,nr)=>{const cx=i%n,cy=i/n|0,d=[1,2,4,8].indexOf(zellen[i]);
+    return {x:2*cx+1.5-D[d][0]*.28,y:2*cy+1.5-D[d][1]*.28,v:nr,img:SZENEN[nr],b:1,h:1}});
+  // Licht: Neon um die Versuchungen, warmes Gold vor der Medrese
+  licht=new Float32Array(MW*MH*3);
+  const leuchte=(lx,ly,r,[cr,cg,cb],st,minx=0)=>{for(let y=Math.max(0,ly-r|0);y<=Math.min(MH-1,ly+r);y++)for(let x=Math.max(minx,lx-r|0);x<=Math.min(MW-1,lx+r);x++){const a=Math.max(0,1-Math.hypot(x+.5-lx,y+.5-ly)/r)*st,j=(y*MW+x)*3;licht[j]+=cr*a;licht[j+1]+=cg*a;licht[j+2]+=cb*a}};
+  szenen.forEach(s=>leuchte(s.x,s.y,1.8,VERSUCHUNGEN[s.v].farbe,.55));
+  leuchte(S+1.5,ey+.5,3.5,[255,200,110],.6,S);
+  // die Jugendlichen in der Medrese
+  figuren=[];const cy=ey+.5;
+  for(let i=0;i<5;i++)figuren.push({x:S+10.6,y:cy-2+i,art:'gebet',k:i,b:.8,h:.8});
+  figuren.push({x:S+11.6,y:cy,art:'gebet',k:1,b:.8,h:.8});
+  for(const [mx,my,nr] of [[S+7.2,cy-1.7,0],[S+7.2,cy+1.7,1]]){
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2;figuren.push({x:mx+Math.cos(a)*.75,y:my+Math.sin(a)*.75,art:'lesen',k:(i+nr)%5,b:.75,h:.75})}
+    figuren.push({x:mx,y:my,art:'blase',k:nr*2,b:1.2,h:.3,lift:.55})}
+  figuren.push({x:S+5,y:cy-1.3,art:'winker',b:.8,h:.8},{x:S+5,y:cy-1.3,art:'selam',b:1.54,h:.28,lift:.78});
+  px=1.5;py=1.5;pa=map[MW+2]===0?0:Math.PI/2;duaZahl=0;karteAb=-99;kartenKlang=false;balken();
+  document.getElementById('banner').classList.remove('an');
+}
+const frei=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&map[(y|0)*MW+(x|0)]===0;
+
+// ---------- Zeichnen ----------
+function sicht(ax,ay,bx,by){const n=Math.ceil(Math.hypot(bx-ax,by-ay)*8);for(let i=1;i<n;i++){const t=i/n;if(!frei(ax+(bx-ax)*t,ay+(by-ay)*t))return false}return true}
+const PLANE=Math.tan(1.15/2);
+function zeichnen(){
+  const drin=px>S+3.05;
+  let gr=g.createLinearGradient(0,0,0,H/2);
+  if(drin){gr.addColorStop(0,'#2a1c0c');gr.addColorStop(1,'#caa45a')}else{gr.addColorStop(0,'#03050b');gr.addColorStop(1,'#141a2a')}
+  g.fillStyle=gr;g.fillRect(0,0,B,H/2);
+  if(!drin){g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<40;i++){const sx=((i*97-pa*120)%B+B)%B,sy=(i*53)%(H/2-30);g.fillRect(sx,sy,1.2,1.2)}}
+  gr=g.createLinearGradient(0,H/2,0,H);
+  if(drin){gr.addColorStop(0,'#4a1414');gr.addColorStop(1,'#8e2a24')}else{gr.addColorStop(0,'#0a0a0c');gr.addColorStop(1,'#26231f')}
+  g.fillStyle=gr;g.fillRect(0,H/2,B,H/2);
+  const dx=Math.cos(pa),dy=Math.sin(pa),qx=-dy*PLANE,qy=dx*PLANE;
+  for(let s=0;s<B;s++){
+    const cam=2*s/B-1,rx=dx+qx*cam,ry=dy+qy*cam;
+    let mx=px|0,my=py|0;const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry),sx=rx<0?-1:1,sy=ry<0?-1:1;
+    let tx=(rx<0?px-mx:mx+1-px)*ddx,ty=(ry<0?py-my:my+1-py)*ddy,seite=0,n=0;
+    while(n++<140){if(tx<ty){tx+=ddx;mx+=sx;seite=0}else{ty+=ddy;my+=sy;seite=1}if(mx<0||my<0||mx>=MW||my>=MH||map[my*MW+mx])break}
+    const d=seite?ty-ddy:tx-ddx;zbuf[s]=d;
+    const lh=H/d,top=(H-lh)/2,typ=mx>=0&&my>=0&&mx<MW&&my<MH?map[my*MW+mx]:1;
+    let u=seite?px+d*rx:py+d*ry;u-=Math.floor(u);
+    if(typ===2&&(drin||mx>S+3)){ // Innenwände der Medrese: warm, mit Nischen und leichtem Glanz
+      const f=Math.max(.72,1-d/40)*(seite?.9:1),ph=(((u+mx+my)*.21-zeit*.12)%1+1)%1,f2=f+Math.max(0,1-Math.abs(ph-.5)*14)*.18;
+      g.fillStyle=`rgb(${Math.min(255,236*f2)|0},${Math.min(255,206*f2)|0},${Math.min(255,150*f2)|0})`;g.fillRect(s,top,1,lh);
+      g.fillStyle=`rgb(${232*f|0},${182*f|0},${74*f|0})`;g.fillRect(s,top+lh*.12,1,lh*.04);
+      const a=Math.abs(u-.5);if(a<.3){const nt=top+lh*(.3+a*.9);g.fillStyle=`rgb(${30*f|0},${55*f|0},${140*f|0})`;g.fillRect(s,nt,1,top+lh*.86-nt)}
+    }else{ // dunkle Mauern, gefärbt vom Licht davor
+      const fx=seite?mx:mx-sx,fy=seite?my-sy:my,j=(fx>=0&&fy>=0&&fx<MW&&fy<MH?fy*MW+fx:0)*3;
+      const f=Math.max(.1,1-d/8)*(seite?.8:1),fl=Math.max(0,1-d/11);
+      g.fillStyle=`rgb(${Math.min(255,62*f+licht[j]*fl)|0},${Math.min(255,60*f+licht[j+1]*fl)|0},${Math.min(255,68*f+licht[j+2]*fl)|0})`;g.fillRect(s,top,1,lh);
+      g.fillStyle='rgba(0,0,0,.25)';g.fillRect(s,top+lh*.48,1,Math.max(1,lh*.02));
+      if(u<.03||u>.97){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(s,top,1,lh)}
+    }
+    // Fassade der Medrese: fest auf der Mauer, drei Kacheln hoch, nur sichtbar wenn keine Mauer davor
+    fdist[s]=1e9;
+    if(px<S+3&&rx>0){const dF=(S+3-px)/rx,yc=py+dF*ry,uF=(yc-(ey-2))/FB;
+      if(uF>=0&&uF<1&&dF<=d+1e-3){const fl=H/dF,bot=(H+fl)/2,ft=bot-FH*fl,m=1-Math.abs(2*uF-1);
+        for(let b=1;b<=4;b++){g.fillStyle=`rgba(255,214,130,${.07*m})`;g.fillRect(s,ft-fl*.25*b,1,fl*.25*b+fl*2)}
+        g.drawImage(FASSADE,Math.min(FASSADE.width-1,uF*FASSADE.width|0),0,1,FASSADE.height,s,ft,1,FH*fl);
+        fdist[s]=dF;if(yc<ey||yc>=ey+1)zbuf[s]=dF}}
+  }
+  // alle Bilder in der Welt, von hinten nach vorne, mit Tiefentest pro Spalte
+  const liste=[],inv=1/(qx*dy-dx*qy);
+  const add=(o,img)=>{const vx=o.x-px,vy=o.y-py,tX=inv*(dy*vx-dx*vy),tY=inv*(-qy*vx+qx*vy);if(tY>.12)liste.push({o,img,tX,tY})};
+  for(const s of szenen)add(s,s.img);
+  const takt=Math.floor(zeit/2.2);
+  for(const f of figuren){
+    if(f.art==='gebet')add(f,GEBET[Math.floor(zeit/2.6)%5][f.k]);
+    else if(f.art==='lesen')add(f,LESER[f.k]);
+    else if(f.art==='winker')add(f,WINKER);
+    else if(f.art==='selam')add(f,SELAM)
+    else if((takt+f.k)%3!==2)add(f,BLASEN[(takt+f.k)%BLASEN.length]);
+  }
+  liste.sort((a,b)=>b.tY-a.tY);
+  for(const {o,img,tX,tY} of liste){
+    const mitte=B/2*(1+tX/tY),m=o.art==='selam'?Math.min(1,B*.5/(o.b*H/tY)):1,bw=o.b*H/tY*m,bh=o.h*H/tY*m,bot=(H+H/tY)/2-(o.lift||0)*H/tY,top=bot-bh;
+    for(let s=Math.max(0,mitte-bw/2|0);s<Math.min(B,mitte+bw/2);s++){
+      if(tY>=zbuf[s])continue;const sx=Math.min(img.width-1,(s-mitte+bw/2)/bw*img.width|0);
+      if(tY>fdist[s]){ // hinter der Fassade: nur durch das Tor sichtbar
+        const fl=H/fdist[s],fb=(H+fl)/2,ft=fb-fl*.82;if(bot<=ft)continue;
+        const y0=Math.max(top,ft),k=img.height/bh;g.drawImage(img,sx,(y0-top)*k,1,(bot-y0)*k,s,y0,1,bot-y0)}
+      else g.drawImage(img,sx,0,1,img.height,s,top,1,bh)}
+  }
+  // Hinweis vor einer Versuchung
+  let nah=null,nd=1.9;for(const s of szenen){const d=Math.hypot(s.x-px,s.y-py);if(d<nd&&sicht(px,py,s.x,s.y)){nd=d;nah=s}}
+  if(nah){const t=VERSUCHUNGEN[nah.v].name+': falscher Weg. Dreh um!';g.font='600 16px Inter,system-ui,sans-serif';const w=g.measureText(t).width+28;
+    g.fillStyle='rgba(10,10,14,.8)';g.beginPath();g.roundRect(B/2-w/2,14,w,34,10);g.fill();g.fillStyle='#faf9f5';g.textAlign='center';g.textBaseline='middle';g.fillText(t,B/2,31)}
+  // nach jeder zehnten Dua: Karte für 3 Sekunden mit 60 % Deckkraft
+  if(zeit>=karteAb&&zeit<karteAb+3){g.globalAlpha=.6*Math.min(1,(zeit-karteAb)/.25,(karteAb+3-zeit)/.25);kartenbild();g.globalAlpha=1}
+  // erhobene Hände beim Dua
+  const t=zeit-duaZeit;
+  if(t<3.2){const hoch=t<.4?1-(1-t/.4)**3:t<2.8?1:1-((t-2.8)/.4)**2;
+    for(const seite of [-1,1])hand(B/2+seite*78,H+70-hoch*175,seite);
+    const a=Math.min(1,t/.3,(3.2-t)/.3);g.globalAlpha=a;
+    g.font='italic 600 20px Georgia,serif';const w=g.measureText(duaText).width+40;
+    g.fillStyle='rgba(20,16,8,.78)';g.beginPath();g.roundRect(B/2-w/2,62,w,46,14);g.fill();
+    g.strokeStyle='rgba(232,182,74,.8)';g.lineWidth=1.5;g.stroke();
+    g.fillStyle='#f6e7c1';g.textAlign='center';g.textBaseline='middle';g.fillText(duaText,B/2,86);g.globalAlpha=1}
+}
+// eine Hand, Handfläche zum Spieler, Finger nach oben; seite -1 = links, 1 = rechts
+function hand(cx,by,seite){
+  g.save();g.translate(cx,by);g.rotate(seite*.13);g.scale(-seite,1);
+  g.fillStyle='#e9e4d8';g.beginPath();g.roundRect(-44,20,88,200,18);g.fill();
+  g.fillStyle='#d8d1c0';g.fillRect(-44,20,88,10);
+  g.fillStyle='#c99a6e';g.beginPath();g.roundRect(-34,-62,68,90,24);g.fill();
+  for(const [x,h] of [[-30,48],[-15,58],[0,55],[15,44]]){g.beginPath();g.roundRect(x,-52-h,14,h+8,7);g.fill()}
+  g.save();g.translate(30,-6);g.rotate(-.6);g.beginPath();g.roundRect(-8,-42,16,48,8);g.fill();g.restore();
+  g.strokeStyle='rgba(120,72,40,.45)';g.lineWidth=2;g.beginPath();g.moveTo(-26,-30);g.quadraticCurveTo(0,-16,24,-34);g.moveTo(-24,-14);g.quadraticCurveTo(-2,-4,18,-12);g.moveTo(14,6);g.quadraticCurveTo(0,-14,6,-48);g.stroke();
+  g.restore();
+}
+// ---------- Dua ----------
+const DUAS=['Oh Allah, hilf mir!','Allah, rette mich!','Zeig mir den Ausweg!','Ya Rabbi, leite mich auf den geraden Weg!','Bewahre mich vor den Versuchungen!','Lass mich nicht vom Weg abkommen!','Führe mich zu guten Freunden!'];
+function dua(){if(!laeuft||zeit-duaZeit<.6)return;let n;do n=Math.random()*DUAS.length|0;while(n===duaNr);duaNr=n;duaText=DUAS[n];duaZeit=zeit;duaKlang();
+  if(duaZahl<10){duaZahl++;balken();if(duaZahl===10)karteAb=zeit+3.2}} // die Karte erscheint, sobald die Hände wieder unten sind
+function balken(){const b=document.getElementById('balken');b.firstChild.style.width=duaZahl*10+'%';b.setAttribute('aria-valuenow',duaZahl)}
+function kartenbild(){
+  const z=Math.floor(Math.min((H-40)/MH,(B-40)/MW)),ox=(B-MW*z)/2|0,oy=(H-MH*z)/2|0;
+  g.fillStyle='#faf9f5';g.beginPath();g.roundRect(ox-8,oy-8,MW*z+16,MH*z+16,10);g.fill();
+  g.fillStyle='#141413';for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(map[y*MW+x])g.fillRect(ox+x*z,oy+y*z,z,z);
+  for(const s of szenen){const [r,gg,b]=VERSUCHUNGEN[s.v].farbe;g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(ox+(s.x-.5)*z,oy+(s.y-.5)*z,z,z)}
+  g.fillStyle='#e8b64a';g.fillRect(ox+(S+4)*z,oy+(ey-4)*z,9*z,9*z);
+  g.fillStyle='#2340A8';g.beginPath();g.arc(ox+px*z,oy+py*z,z*.9,0,7);g.fill();
+  g.strokeStyle='#2340A8';g.lineWidth=2;g.beginPath();g.moveTo(ox+px*z,oy+py*z);g.lineTo(ox+(px+Math.cos(pa)*2)*z,oy+(py+Math.sin(pa)*2)*z);g.stroke();
+}
+// ---------- Klang: alles im Browser erzeugt, keine Audiodateien ----------
+let komp,stimmen=[],unruheIn,naechsteUnruhe=0,kartenKlang=false,ac=null,master,rausch,windG,mengeG,mengeS,mengeF,melG,murmelG,murmelS,phraseBis=0,phraseNr=0,schrittWeg=0,naechsteSilbe=0,naechsteLache=0;
+const HICAZ={D4:293.66,Eb4:311.13,'F#4':369.99,G4:392,A4:440,Bb4:466.16,C5:523.25,D5:587.33};
+const PHRASEN=[ // Ney-Melodie im Makam Hicaz, Dauer in Schlägen
+ [['A4',1],['G4',.5],['F#4',.5],['G4',1],['F#4',.5],['Eb4',.5],['D4',2.5]],
+ [['D4',.5],['Eb4',.5],['F#4',.5],['G4',.5],['A4',1.5],['Bb4',.5],['A4',1],['G4',.5],['F#4',.5],['G4',2.5]],
+ [['A4',.5],['Bb4',.5],['C5',1],['Bb4',.5],['A4',.5],['G4',1],['F#4',.5],['Eb4',.5],['F#4',1],['D4',2.5]],
+ [['D5',1.5],['C5',.5],['Bb4',.5],['A4',.5],['G4',1],['A4',.5],['Bb4',.5],['A4',1],['G4',.5],['F#4',.5],['Eb4',.5],['D4',2.5]]];
+function klangStart(){
+  if(ac){ac.resume();return}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  ac=new AC();master=ac.createGain();master.gain.value=.56;komp=ac.createDynamicsCompressor();komp.threshold.value=-6;komp.knee.value=4;komp.ratio.value=20; // nur Begrenzer gegen Übersteuern, gleicht leise Klänge nicht an
+  master.connect(komp);komp.connect(ac.destination);
+  rausch=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=rausch.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const quelle=(f,q)=>{const s=ac.createBufferSource();s.buffer=rausch;s.loop=true;const fi=ac.createBiquadFilter();fi.type='bandpass';fi.frequency.value=f;fi.Q.value=q;s.connect(fi);s.start();return fi};
+  const kette=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[n.length-1]};
+  const gain=v=>{const g=ac.createGain();g.gain.value=v;return g};
+  // Unruhe im Labyrinth: tiefer, schwebender Grundton und vereinzelte dunkle Töne mit Nachhall
+  windG=gain(0);windG.connect(master);
+  const dtief=ac.createBiquadFilter(),atem=gain(.7);dtief.type='lowpass';dtief.frequency.value=320;kette(dtief,atem,windG);
+  for(const [fq,v,typ] of [[55,.22,'sine'],[58.27,.18,'sine'],[110,.05,'triangle'],[116.54,.03,'triangle']]){const o=ac.createOscillator(),g=gain(v);o.type=typ;o.frequency.value=fq;kette(o,g,dtief);o.start()}
+  const lfo=ac.createOscillator(),lg=gain(.3);lfo.frequency.value=.09;kette(lfo,lg,atem.gain);lfo.start();
+  unruheIn=gain(1);const echo=ac.createDelay(1.5),efb=gain(.45),ef=ac.createBiquadFilter();echo.delayTime.value=.6;ef.type='lowpass';ef.frequency.value=1200;
+  unruheIn.connect(windG);kette(unruheIn,echo,ef,efb,echo);ef.connect(windG);
+  // Stimmengewirr bei den Versuchungen
+  mengeF=quelle(900,1.2);mengeS=gain(.6);mengeG=gain(0);kette(mengeF,mengeS,mengeG,master);
+  // mehrere murmelnde Stimmen: Grundton durch wechselnde Formantfilter, Silbe für Silbe
+  stimmen=[105,128,160,205,240].map(f0=>{const o=ac.createOscillator(),fi=ac.createBiquadFilter(),g=gain(0);o.type='sawtooth';o.frequency.value=f0;fi.type='bandpass';fi.Q.value=5;fi.frequency.value=800;kette(o,fi,g,mengeG);o.start();return {o,fi,g,f0,nachher:0}});
+  // Medrese: Grundton und Melodie mit etwas Hall
+  melG=gain(0);melG.connect(master);
+  const hall=ac.createDelay(1),fb=gain(.32),hf=ac.createBiquadFilter();hall.delayTime.value=.27;hf.type='lowpass';hf.frequency.value=1800;
+  kette(melG,hall,hf,fb,hall);hf.connect(master);
+  const tief=ac.createBiquadFilter();tief.type='lowpass';tief.frequency.value=500;tief.connect(melG);
+  for(const [f,v] of [[146.83,.05],[220,.03],[73.42,.04]]){const o=ac.createOscillator(),g=gain(v);o.type='triangle';o.frequency.value=f;kette(o,g,tief);o.start()}
+  // Murmeln der Lehrkreise
+  const m=quelle(520,1.6);murmelS=gain(.5);murmelG=gain(0);kette(m,murmelS,murmelG,master);
+  document.addEventListener('visibilitychange',()=>{document.hidden?ac.suspend():laeuft&&ac.resume()});
+}
+const ziel=(g,v,k=.3)=>g.gain.setTargetAtTime(v,ac.currentTime,k);
+function unruheTon(f,t){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*1.004;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.35);g.gain.setTargetAtTime(0,t+.45,.7);o.connect(g);o2.connect(g);g.connect(unruheIn);o.start(t);o2.start(t);o.stop(t+5);o2.stop(t+5)}
+function ney(name,t,dur){
+  const f=HICAZ[name],o=ac.createOscillator(),o2=ac.createOscillator(),vib=ac.createOscillator(),vg=ac.createGain(),g2=ac.createGain(),g=ac.createGain(),v=.14;
+  o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;g2.gain.value=.1;vib.frequency.value=5.2;vg.gain.value=f*.01;
+  vib.connect(vg);vg.connect(o.frequency);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(melG);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.14);g.gain.setTargetAtTime(0,t+dur*.88,.07);
+  const b=ac.createBufferSource(),bf=ac.createBiquadFilter(),bg=ac.createGain();b.buffer=rausch;bf.type='bandpass';bf.frequency.value=f*2;bf.Q.value=4;
+  bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(v*.3,t+.08);bg.gain.setTargetAtTime(0,t+dur*.88,.07);b.connect(bf);bf.connect(bg);bg.connect(melG);
+  for(const x of [o,o2,vib])x.start(t),x.stop(t+dur+.6);b.start(t,Math.random());b.stop(t+dur+.6);
+}
+function ton(f,t,v,auf,ab,typ='sine',dauer=ab*5){const o=ac.createOscillator(),g=ac.createGain();o.type=typ;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+auf);g.gain.setTargetAtTime(0,t+auf,ab);o.connect(g);g.connect(master);o.start(t);o.stop(t+auf+dauer)}
+function stoss(t,f,v,ab,ziel=master){const b=ac.createBufferSource(),fi=ac.createBiquadFilter(),g=ac.createGain();b.buffer=rausch;fi.type='lowpass';fi.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t,ab);b.connect(fi);fi.connect(g);g.connect(ziel);b.start(t,Math.random());b.stop(t+ab*6)}
+function schrittKlang(drin){const t=ac.currentTime+.01,b=ac.createBufferSource(),fi=ac.createBiquadFilter(),g=ac.createGain(),v=drin?.04:.064;
+  b.buffer=rausch;fi.type='lowpass';fi.frequency.value=drin?220:380;fi.Q.value=.5;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.setTargetAtTime(0,t+.03,.05);
+  b.connect(fi);fi.connect(g);g.connect(master);b.start(t,Math.random());b.stop(t+.4);
+  const o=ac.createOscillator(),og=ac.createGain();o.frequency.setValueAtTime(75,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(v*.6,t+.02);og.gain.setTargetAtTime(0,t+.03,.05);o.connect(og);og.connect(master);o.start(t);o.stop(t+.4)}
+function duaKlang(){if(!ac)return;const t=ac.currentTime;for(const [f,v] of [[293.66,.07],[440,.045],[587.33,.025]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.5);g.gain.setTargetAtTime(0,t+1.8,.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+5)}}
+function glitzerKlang(){if(!ac)return;const t=ac.currentTime;[1175,1397,1568,1760,2093,2349,2794].forEach((f,i)=>ton(f,t+i*.07,.05,.005,.12))}
+function zielKlang(){if(!ac)return;const t=ac.currentTime;[293.66,369.99,440,587.33].forEach((f,i)=>{ton(f,t+i*.22,.07,.03,1.2,'triangle',5);ton(f*2,t+i*.22,.02,.03,.8)})}
+function lache(t){for(let i=0;i<5;i++){const o=ac.createOscillator(),fi=ac.createBiquadFilter(),g=ac.createGain(),s=t+i*.15;o.type='sawtooth';o.frequency.setValueAtTime(300-i*14,s);fi.type='bandpass';fi.frequency.value=900;fi.Q.value=3;
+  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.3,s+.02);g.gain.setTargetAtTime(0,s+.05,.03);o.connect(fi);fi.connect(g);g.connect(mengeG);o.start(s);o.stop(s+.3)}}
+function klangTick(weg){
+  if(!ac||ac.state!=='running')return;
+  const t=ac.currentTime,drin=px>S+3.05,hof=!drin&&px>=S-1;
+  schrittWeg+=weg;if(schrittWeg>.55){schrittWeg=0;schrittKlang(drin)}
+  if(!drin&&!hof&&t>naechsteUnruhe){const ton=[207.65,220,233.08,277.18,293.66,311.13,349.23,110,116.54];let i=Math.random()*ton.length|0;
+    unruheTon(ton[i],t+.05);if(Math.random()<.45)unruheTon(ton[(i+1)%ton.length],t+.05+.5+Math.random()*.4);
+    naechsteUnruhe=t+1.4+Math.random()*2.6}
+  let nd=99,sieht=false;for(const s of szenen){const d=Math.hypot(s.x-px,s.y-py);if(d<nd){nd=d;sieht=sicht(px,py,s.x,s.y)}}
+  const menge=sieht?.42*Math.min(1,Math.max(0,(1.5-nd)/.6)):0; // nur in der Sackgasse selbst, nie durch Mauern
+  ziel(mengeG,menge,.2);
+  ziel(windG,drin?0:hof?.035:.126*(1-Math.min(.7,menge)),.8); // Unruhe tritt bei den Stimmen zurück
+  if(menge>.002)for(const st of stimmen)if(t>st.nachher){const dauer=.08+Math.random()*.16;
+    st.o.frequency.setTargetAtTime(st.f0*(.85+Math.random()*.4),t,.03);st.fi.frequency.setTargetAtTime([500,700,1000,1300,1700][Math.random()*5|0],t,.02);
+    st.g.gain.setTargetAtTime(.13,t,.02);st.g.gain.setTargetAtTime(0,t+dauer,.03);st.nachher=t+dauer+(Math.random()<.25?.4+Math.random()*.6:.05+Math.random()*.08)}
+  if(menge>.005&&t>naechsteSilbe){naechsteSilbe=t+.1+Math.random()*.15;mengeS.gain.setTargetAtTime(.2+Math.random()*.8,t,.03);mengeF.frequency.setTargetAtTime(650+Math.random()*700,t,.04)}
+  if(menge>.03&&t>naechsteLache){naechsteLache=t+1.5+Math.random()*3;if(Math.random()<.7)lache(t+.05)}
+  ziel(melG,drin?1:hof?.3:0,.6);ziel(murmelG,drin?.035:0,.6);
+  if(drin&&t>naechsteSilbe-.05){murmelS.gain.setTargetAtTime(.2+Math.random()*.8,t,.05)}
+  if(drin||hof){if(t>phraseBis-.4){const start=Math.max(t+.05,phraseBis),schlag=.55;let z=start;for(const [n,d] of PHRASEN[phraseNr%PHRASEN.length]){ney(n,z,d*schlag);z+=d*schlag}phraseNr++;phraseBis=z+1.2}}
+  else phraseBis=t;
+}
+
+// ---------- Laufen ----------
+function blockiert(x,y){const R=.22;if(!frei(x+R,y)||!frei(x-R,y)||!frei(x,y+R)||!frei(x,y-R))return true;
+  for(const s of szenen)if(Math.hypot(s.x-x,s.y-y)<.45)return true;
+  for(const f of figuren)if((f.art==='gebet'||f.art==='lesen'||f.art==='winker')&&Math.hypot(f.x-x,f.y-y)<.32)return true;return false}
+function schritt(t){
+  if(!laeuft)return;
+  const dt=Math.max(0,Math.min(.05,(t-last)/1000));last=t;zeit+=dt;
+  pa+=(taste.rechts-taste.links)*2.3*dt;
+  const v=(taste.vor-taste.zurueck)*2.4*dt;
+  const ax=px,ay=py;
+  if(v){const mx=Math.cos(pa)*v,my=Math.sin(pa)*v;if(!blockiert(px+mx,py))px+=mx;if(!blockiert(px,py+my))py+=my}
+  if(duaZahl===10&&zeit>=karteAb&&!kartenKlang){kartenKlang=true;glitzerKlang()}
+  if(duaZahl===10&&zeit>=karteAb+3){duaZahl=0;kartenKlang=false;balken()} // nach der Karte leert sich der Balken
+  const bn=document.getElementById('banner');if(px>S+12.2&&!bn.classList.contains('an')){bn.classList.add('an');zielKlang()}
+  klangTick(Math.hypot(px-ax,py-ay));
+  zeichnen();requestAnimationFrame(schritt);
+}
+function starten(){document.getElementById('schild').classList.remove('an');klangStart();c.focus();if(laeuft)return;laeuft=true;last=performance.now();requestAnimationFrame(schritt)}
+
+// ---------- Eingaben ----------
+const TASTEN={ArrowUp:'vor',w:'vor',W:'vor',ArrowDown:'zurueck',s:'zurueck',S:'zurueck',ArrowLeft:'links',a:'links',A:'links',ArrowRight:'rechts',d:'rechts',D:'rechts'};
+addEventListener('keydown',e=>{const k=TASTEN[e.key];if(k&&laeuft){e.preventDefault();taste[k]=1}
+  if((e.key===' '||e.key==='e'||e.key==='E')&&laeuft&&!e.repeat&&e.target.tagName!=='BUTTON'){e.preventDefault();dua()}});
+addEventListener('keyup',e=>{const k=TASTEN[e.key];if(k)taste[k]=0});
+addEventListener('blur',()=>{for(const k in taste)taste[k]=0});
+document.querySelectorAll('.pad button[data-k]').forEach(b=>{
+  const k=b.dataset.k,an=e=>{e.preventDefault();taste[k]=1;b.classList.add('aktiv')},aus=()=>{taste[k]=0;b.classList.remove('aktiv')};
+  b.addEventListener('pointerdown',an);['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,aus));
+});
+let zx=null;
+c.addEventListener('pointerdown',e=>{zx=e.clientX;c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(zx===null||!laeuft)return;pa+=(e.clientX-zx)*.006;zx=e.clientX});
+c.addEventListener('pointerup',()=>zx=null);c.addEventListener('pointercancel',()=>zx=null);
+document.getElementById('los').onclick=starten;
+document.getElementById('weiter').onclick=()=>{level++;bauen();starten()};
+document.getElementById('neu').onclick=()=>{bauen();zeichnen();starten()};
+document.getElementById('dua').addEventListener('click',e=>{e.preventDefault();dua()});
+c.tabIndex=0;
+bauen();zeichnen();
+
+// ---------- Eingebettet in die Website ----------
+if(window.parent!==window){
+  document.body.classList.add('eingebettet');
+  const melde=()=>parent.postMessage({ngiSpiel:'hoehe',h:Math.ceil(document.querySelector('.spiel').getBoundingClientRect().height)},'*');
+  new ResizeObserver(melde).observe(document.querySelector('.spiel'));melde();
+  let warAn=false;
+  addEventListener('message',e=>{if(e.source!==parent||!e.data||e.data.ngiSpiel!=='sichtbar')return;
+    if(!e.data.v&&laeuft){warAn=true;laeuft=false;for(const k in taste)taste[k]=0;if(ac)ac.suspend()} // aus dem Blick gescrollt: Spiel und Ton pausieren
+    else if(e.data.v&&warAn){warAn=false;laeuft=true;last=performance.now();if(ac)ac.resume();requestAnimationFrame(schritt)}});
+}
+})();
+</script>
+</body>
+</html>
