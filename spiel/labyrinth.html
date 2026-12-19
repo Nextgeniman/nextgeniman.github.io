@@ -416,7 +416,7 @@ function schritt(t){
   if(v){const mx=Math.cos(pa)*v,my=Math.sin(pa)*v;if(!blockiert(px+mx,py))px+=mx;if(!blockiert(px,py+my))py+=my}
   if(duaZahl===10&&zeit>=karteAb&&!kartenKlang){kartenKlang=true;glitzerKlang()}
   if(duaZahl===10&&zeit>=karteAb+3){duaZahl=0;kartenKlang=false;balken()} // nach der Karte leert sich der Balken
-  const bn=document.getElementById('banner');if(px>S+12.2&&!bn.classList.contains('an')){bn.classList.add('an');zielKlang()}
+  const bn=document.getElementById('banner');if(px>S+8.5&&!bn.classList.contains('an')){bn.classList.add('an');zielKlang()}
   klangTick(Math.hypot(px-ax,py-ay));
   zeichnen();requestAnimationFrame(schritt);
 }
