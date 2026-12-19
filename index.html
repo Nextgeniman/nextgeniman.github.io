@@ -530,7 +530,9 @@ document.getElementById('year').textContent=new Date().getFullYear();
 (function(){
   const v=document.getElementById('hero-video'),hoch=matchMedia('(max-width: 767px)').matches;
   v.poster=hoch?'video/hero-hoch.jpg':'video/hero-quer.jpg';
-  v.src=hoch?v.dataset.hoch:v.dataset.quer;
+  // Originalfarben (HDR, HEVC) wo der Browser es kann, sonst die normale Fassung
+  const hdr=v.canPlayType('video/mp4; codecs="hvc1.2.4.L123.B0"')!=='';
+  v.src=(hoch?v.dataset.hoch:v.dataset.quer).replace('.mp4',hdr?'-hdr.mp4':'.mp4');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.preload='metadata';return}
   new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?v.play().catch(()=>{}):v.pause()),{threshold:.1}).observe(v);
 })();
