@@ -120,12 +120,6 @@ section{padding:clamp(72px,8vw,112px) 0;scroll-margin-top:76px}
 .dunkel .lead{color:var(--faint)}
 
 /* Kopf mit Video rechts */
-.kopf{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,300px);gap:clamp(32px,6vw,96px);align-items:end}
-.szene{margin:0}
-.szene video{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:4px;background:var(--oat-strong)}
-.szene figcaption{margin-top:10px;font:400 13px/20px var(--sans);letter-spacing:.01em;color:var(--muted)}
-.dunkel .szene video{background:var(--control-dark)}
-.dunkel .szene figcaption{color:var(--subtle)}
 
 /* Über uns */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,96px);align-items:start}
@@ -135,7 +129,6 @@ section{padding:clamp(72px,8vw,112px) 0;scroll-margin-top:76px}
 .wort li{display:grid;grid-template-columns:minmax(110px,.6fr) 1fr;gap:8px 24px;padding:20px 2px 24px;border-top:1px solid var(--hair)}
 .wort b{font:700 21px/27px var(--sans)}
 .wort span{color:var(--muted);font:400 17px/1.5 var(--serif)}
-.about .szene{margin-top:40px;max-width:300px}
 
 /* Der Abend: dunkles Band */
 .dauer{display:grid;grid-template-columns:10fr 5fr 25fr 20fr 5fr 10fr;gap:2px;margin:clamp(48px,6vw,80px) 0 0}
@@ -225,8 +218,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
   .menu a{display:flex;height:auto;padding:14px 2px;border-radius:0;background:none;border:0;border-top:1px solid var(--hair);font-size:16px;color:var(--ink)}
   .burger{display:inline-flex}
   .nav .btn{display:none}
-  .kopf{grid-template-columns:minmax(0,1fr)}
-  .szene{max-width:280px}
   .dauer{grid-template-columns:1fr;gap:2px}
   .dauer div{height:auto;min-height:32px;padding:7px 10px}
   .dauer div:nth-child(1){width:40%}.dauer div:nth-child(2){width:28%}.dauer div:nth-child(3){width:100%}
@@ -340,10 +331,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
           <li><b>Iman</b><span>Glaube, der auf Nachdenken und Verstehen gebaut ist.</span></li>
           <li><b>Nur</b><span>Das Licht der Risale-i Nur als Wegweiser.</span></li>
         </ul>
-        <figure class="szene">
-          <video src="video/ders.mp4" poster="video/ders.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Junge Männer sitzen in einer Reihe auf dem Boden und hören dem Ders zu"></video>
-          <figcaption>Freitags in Rheydt: Wir sitzen zusammen auf dem Boden.</figcaption>
-        </figure>
       </div>
     </div>
   </section>
@@ -355,10 +342,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
           <h2>Ders, Sohbet, Çay. Rund 75 Minuten.</h2>
           <p class="lead">Du musst nichts vorbereiten. Wir lesen gemeinsam, jede Frage ist willkommen, und beim Tee entstehen Freundschaften.</p>
         </div>
-        <figure class="szene">
-          <video src="video/zuhoeren.mp4" poster="video/zuhoeren.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Drei Jungs sitzen an der Wand auf dem Boden und hören aufmerksam zu"></video>
-          <figcaption>Zuhören, nachdenken, nachfragen.</figcaption>
-        </figure>
       </div>
 
       <div class="dauer" aria-hidden="true">
@@ -410,10 +393,6 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
           <h2>Nach dem Ders geht’s weiter.</h2>
           <p class="lead">Jeder Freitag im Monat hat sein eigenes Programm.</p>
         </div>
-        <figure class="szene">
-          <video src="video/essen.mp4" poster="video/essen.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Die Gruppe sitzt auf dem Boden um eine Sofra mit Gebäck und Getränken"></video>
-          <figcaption>Nach dem Ders: zusammen essen.</figcaption>
-        </figure>
       </div>
       <ol class="wochen">
         <li class="woche"><small class="mono">1. Freitag</small><h3>Spieleabend</h3><p>Jedes Mal ein anderes Spiel. Ein lockerer Start in den neuen Themenblock.</p></li>
@@ -563,13 +542,6 @@ document.getElementById('year').textContent=new Date().getFullYear();
   io.observe(document.querySelector('.buehne .cta'));io.observe(document.getElementById('kommen'));io.observe(document.getElementById('spiel'));
 })();
 
-// Szenen: nur abspielen, wenn sichtbar; bei reduzierter Bewegung stehendes Bild
-(function(){
-  const vids=[...document.querySelectorAll('.szene video')];
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){vids.forEach(v=>{v.removeAttribute('autoplay');v.pause()});return}
-  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.2});
-  vids.forEach(v=>io.observe(v));
-})();
 
 // Spiel: Höhe vom Spiel übernehmen, pausieren, sobald es aus dem Blick gescrollt ist
 (function(){
