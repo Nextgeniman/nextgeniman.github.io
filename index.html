@@ -358,14 +358,14 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
       <div class="kopf">
         <div>
           <h2>Nach dem Unterricht geht’s weiter.</h2>
-          <p class="lead">Jeder Freitag im Monat hat sein eigenes Programm.</p>
+          <p class="lead">Je nachdem, der wievielte Freitag im Monat es ist, steht danach etwas anderes an.</p>
         </div>
       </div>
       <ol class="wochen">
-        <li class="woche"><small class="mono">1. Freitag</small><h3>Spieleabend</h3><p>Jedes Mal ein anderes Spiel.</p></li>
-        <li class="woche"><small class="mono">2. Freitag</small><h3>Debattierabend</h3><p>Heiße Diskussionen. Wer hat die besseren Argumente?</p></li>
-        <li class="woche"><small class="mono">3. Freitag</small><h3>Offener Abend</h3><p>Bring einen Freund mit! Sei Teil der Bruderschaft.</p></li>
-        <li class="woche"><small class="mono">4. Freitag</small><h3>Retreat</h3><p>Auszeit nehmen, mit den Brüdern einfach chillen und entspannen.</p></li>
+        <li class="woche"><small class="mono">1. Freitag</small><h3>Debattierabend</h3><p>Heiße Diskussionen. Wer hat die besseren Argumente?</p></li>
+        <li class="woche"><small class="mono">3. Freitag</small><h3>Spieleabend</h3><p>Jedes Mal ein anderes Spiel.</p></li>
+        <li class="woche"><small class="mono">4. Freitag</small><h3>Retreat</h3><p>Auszeit nehmen, mit den Brüdern einfach chillen und entspannen. Dazu ein kleiner Unterricht.</p></li>
+        <li class="woche"><small class="mono">5. Freitag</small><h3>FIFA-Abend</h3><p>Zocken mit den Brüdern. Dazu ein kleiner Unterricht.</p></li>
       </ol>
       <div class="extras">
         <div class="extra"><small>Regelmäßig</small><h3>Aktivitäten</h3><p>Drei bis vier Mal im Jahr zusammen weg, der Höhepunkt des Jahres. Wandern, Kanu, Klettern, Lasertag oder Fußballturnier. Den Termin kündigen wir lange im Voraus an.</p></div>
@@ -453,7 +453,7 @@ document.getElementById('year').textContent=new Date().getFullYear();
 
 // Countdown bis zum nächsten Unterricht (Freitag 20 Uhr, Zeit in Rheydt); Freitag 20–22 Uhr läuft der Unterricht
 (function(){
-  const BUECHER=['Briefe','Briefsammlung aus Barla','Die einzigartigen Werke','Mesnevi des Lichts'],PROGRAMM=['Spieleabend','Debattierabend','Offener Abend','Retreat'];
+  const BUECHER=['Briefe','Briefsammlung aus Barla','Die einzigartigen Werke','Mesnevi des Lichts'],PROGRAMM=['Debattierabend','','Spieleabend','Retreat (+ kleiner Unterricht)','FIFA (+ kleiner Unterricht)'];
   const karte=document.getElementById('termin'),tag=document.getElementById('naechster');
   const z={t:document.getElementById('cd-t'),h:document.getElementById('cd-h'),m:document.getElementById('cd-m'),s:document.getElementById('cd-s')};
   function berlin(){
