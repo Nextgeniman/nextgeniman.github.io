@@ -174,7 +174,10 @@ details[open] .plus{transform:rotate(45deg);background:var(--oat-strong)}
 .rubrik{margin:0}
 .rubrik h3{font:700 21px/27px var(--sans);margin:16px 2px 4px}
 .rubrik p{margin:0 2px;color:var(--muted);font:400 15px/22px var(--sans)}
-.fotos{aspect-ratio:4/5;border-radius:16px;background:var(--oat);border:1px dashed var(--oat-strong);display:grid;place-items:center;color:var(--subtle);font:400 13px/20px var(--mono);letter-spacing:.02em;text-transform:uppercase}
+.fotos{aspect-ratio:5/4;overflow:hidden;border-radius:16px;background:var(--oat);border:1px dashed var(--oat-strong);display:grid;place-items:center;color:var(--subtle);font:400 13px/20px var(--mono);letter-spacing:.02em;text-transform:uppercase}
+
+.fotos img{display:block;width:100%;height:100%;object-fit:cover}
+.fotos:has(img){border:0;background:var(--ink)}
 
 /* Häufige Fragen */
 .faq{list-style:none;margin:clamp(40px,5vw,64px) 0 0;padding:0;max-width:860px;border-top:1px solid var(--hair-strong)}
@@ -377,7 +380,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--canvas)}
     <div class="wrap">
       <h2>Einblicke in unsere Gemeinschaft.</h2>
       <div class="rubriken">
-        <figure class="rubrik"><div class="fotos">Fotos folgen</div><figcaption><h3>Gemeinsamer Unterricht</h3><p>Lesen, fragen, verstehen.</p></figcaption></figure>
+        <figure class="rubrik"><div class="fotos"><img src="bilder/einblicke-unterricht-800.jpg" srcset="bilder/einblicke-unterricht-800.jpg 800w, bilder/einblicke-unterricht-1400.jpg 1400w" sizes="(max-width: 767px) 100vw, 380px" width="1400" height="1120" loading="lazy" alt="Beim gemeinsamen Unterricht: Der Lehrer liest am Tisch mit dem NGI-Laptop, die Brüder sitzen an der Wand und hören zu"></div><figcaption><h3>Gemeinsamer Unterricht</h3><p>Lesen, fragen, verstehen.</p></figcaption></figure>
         <figure class="rubrik"><div class="fotos">Fotos folgen</div><figcaption><h3>Gemeinschaft</h3><p>Kaffee, Çay und Muhabbet.</p></figcaption></figure>
         <figure class="rubrik"><div class="fotos">Fotos folgen</div><figcaption><h3>Aktivitäten</h3><p>Zusammen raus, zusammen wachsen.</p></figcaption></figure>
       </div>
